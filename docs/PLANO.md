@@ -1,0 +1,108 @@
+# Plano de Implementação – Gestão Financeira Pessoal
+
+## Visão Geral
+Este plano segue a **organização sugerida da implementação** descrita no FSD (seção 25) e mapeia as fases de construção em entregas incrementais, garantindo que dependências técnicas e funcionais sejam atendidas antes de avançar.
+
+---
+
+### Fase 1 – Infraestrutura e Base do Projeto
+**Objetivo:** Preparar a estrutura de diretórios, arquivos de configuração e proteções iniciais.
+- **Checklist**
+  - [ ] Criar árvore de diretórios MVC (`app/controllers`, `app/models`, `app/views`).
+  - [ ] Criar diretórios `config`, `database/migrations`, `logs` e `public`.
+  - [ ] Criar `config/config.php` com placeholders seguros (sem credenciais reais).
+  - [ ] Criar `public/index.php` como ponto de entrada único.
+  - [ ] Definir regras de proteção direta a pastas sensíveis (via `.htaccess` ou similar).
+- **Critério de Pronto**: Estrutura de pastas presente, arquivos de configuração existentes e acesso a `public/index.php` funcionando em ambiente XAMPP.
+- **Áreas Impactadas:** `app/`, `config/`, `database/`, `public/`, `logs/`.
+- **Observação:** Esta fase será marcada como concluída ao final da criação dos diretórios e arquivos iniciais.
+
+---
+
+### Fase 2 – Banco de Dados & Migrations
+**Objetivo:** Implementar o esquema relacional MySQL e migrations versionadas.
+- **Checklist**
+  - [ ] Criar arquivos de migration para `users`, `categories`, `credit_cards`, `transactions` e `credit_card_invoices` em `database/migrations/`.
+  - [ ] Definir conexão PDO em `config/config.php` (placeholder DSN).
+  - [ ] Testar criação das tabelas via script de migração.
+- **Critério de Pronto**: Todas as tabelas são criadas com colunas e índices conforme especificado no FSD.
+- **Áreas Impactadas:** `database/migrations/`, `config/`.
+
+---
+
+### Fase 3 – Autenticação & Sessão
+**Objetivo:** Implementar login, cadastro e gerenciamento de sessão segura.
+- **Checklist**
+  - [ ] Controlador `AuthController.php` (login, registro, logout).
+  - [ ] Views `login.php`, `register.php`.
+  - [ ] Uso de `password_hash`/`password_verify` e sessão PHP com `HttpOnly`.
+  - [ ] Regeneração de session ID após login.
+- **Critério de Pronto**: Usuário pode registrar, autenticar e permanecer logado; sessões são invalidadas ao logout.
+- **Áreas Impactadas:** `app/controllers/`, `app/views/`, `app/models/` (User model).
+
+---
+
+### Fase 4 – Painel Principal (Dashboard)
+**Objetivo:** Exibir resumo financeiro mensal (saldo, entradas, saídas, alertas).
+- **Checklist**
+  - [ ] Controller `DashboardController.php`.
+  - [ ] View `dashboard.php` com cards KPI usando design system *Executive Precision*.
+  - [ ] Implementar consulta resumida ao banco.
+  - [ ] Botão de privacidade rápida (ocultar valores).
+- **Critério de Pronto**: Dashboard mostra métricas corretas e segue as diretrizes visuais do `DESIGN.md`.
+- **Áreas Impactadas:** `app/controllers/`, `app/views/`.
+
+---
+
+### Fase 5 – Módulo de Categorias
+**Objetivo:** Gerenciar categorias de receitas e despesas.
+- **Checklist**
+  - [ ] CRUD de categorias (controller, model, views).
+  - [ ] Regra de integridade: impedir exclusão de categoria com transações vinculadas.
+- **Critério de Pronto**: Usuário pode criar, editar, listar e excluir categorias respeitando a regra de integridade.
+
+---
+
+### Fase 6 – Módulo de Cartões de Crédito & Faturas
+**Objetivo:** Registrar cartões e gerar faturas mensais automaticamente.
+- **Checklist**
+  - [ ] CRUD de cartões de crédito.
+  - [ ] Lógica de associação automática de transações ao mês da fatura conforme `closing_day` e `due_day`.
+  - [ ] Tela de visualização de faturas.
+- **Critério de Pronto**: Cartões podem ser cadastrados e compras são alocadas na fatura correta.
+
+---
+
+### Fase 7 – Módulo de Transações
+**Objetivo:** Inserir, listar, editar e excluir receitas e despesas, com suporte a recorrência.
+- **Checklist**
+  - [ ] CRUD de transações.
+  - [ ] Filtro por mês/ano, status e categoria.
+  - [ ] Campo `is_recurring` e lógica de geração automática mensal.
+- **Critério de Pronto**: Operações de transação funcionam e impactam corretamente o saldo do dashboard.
+
+---
+
+### Fase 8 – Logs, Segurança & Auditoria
+**Objetivo:** Implementar logging de erro e segurança conforme FSD.
+- **Checklist**
+  - [ ] Arquivo de log de erros em `logs/error.log` (fora da pasta pública).
+  - [ ] Log de segurança (`logs/security.log`).
+  - [ ] Middleware de verificação de autenticação em rotas privadas.
+  - [ ] Validação de entrada em todos os formulários.
+- **Critério de Pronto**: Falhas são registradas, tentativas de acesso não autorizado são logadas e mensagens ao usuário são genéricas.
+
+---
+
+### Fase 9 – Revisão Final & Preparação para Produção
+**Objetivo:** Ajustes finais, testes de integração e checklist de entrega.
+- **Checklist**
+  - [ ] Revisão de conformidade com critérios de aceitação (seção 26 do FSD).
+  - [ ] Testes manuais de fluxos críticos.
+  - [ ] Atualização de `config/config.php` com credenciais reais de produção.
+  - [ ] Documentação de deploy para Hostnet.
+- **Critério de Pronto**: Projeto pronto para migração ao ambiente de produção e todos os critérios de aceitação marcados.
+
+---
+
+*Este plano pode ser refinado conforme o progresso e eventuais decisões técnicas emergentes.*
