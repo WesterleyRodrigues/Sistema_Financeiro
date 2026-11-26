@@ -1,0 +1,20 @@
+# .gitattributes for PHP MVC project
+# Ensure consistent line endings and treat source files as text
+* text=auto
+
+# Explicitly set eol for Windows developers
+*.php eol=lf
+*.html eol=lf
+*.css eol=lf
+*.js eol=lf
+*.md eol=lf
+*.json eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.svg binary
+*.gif binary
+*.ico binary
+*.pdf binary

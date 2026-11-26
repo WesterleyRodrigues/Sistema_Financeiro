@@ -1,0 +1,75 @@
+# .gitignore generated for projeto PHP MVC
+# Sistema Financeiro
+
+# Sistema de arquivos do Windows
+Thumbs.db
+Desktop.ini
+
+# Arquivos de configuração sensíveis
+config/config.php
+.env
+.env.local
+.env.*
+# Se houver arquivos de exemplo, eles são versionados, mas não os reais
+# (não inclua .example aqui)
+
+# Logs e arquivos temporários
+logs/*.log
+logs/*.txt
+*.log
+*.tmp
+*.cache
+
+# Dumps e backups de banco de dados
+*.sql
+*.sql.gz
+*.bak
+*.dump
+
+# Dependências geradas (Composer)
+/vendor/
+
+# Dependências Node (se houver)
+node_modules/
+
+# Build artefacts (se houver)
+public/build/
+public/dist/
+public/assets/
+
+# IDE / editor settings
+.idea/
+.vscode/
+*.sublime-workspace
+*.sublime-project
+
+# Sistema de arquivos de controle de sessão
+session_save_path/*
+
+# Outros arquivos temporários do XAMPP
+xampp/tmp/
+
+# Arquivos de teste (se existir)
+/tests/
+
+# Arquivos de saída de documentação
+/docs/*.pdf
+
+# Arquivos binários ou de imagem que não são essenciais
+*.png
+*.jpg
+*.jpeg
+*.svg
+
+# Ignorar arquivos de backup de código
+*~
+*.bak
+
+# Arquivos de lock de dependências (mantê-los versionados)
+# composer.lock
+# package-lock.json
+# yarn.lock
+
+# Não ignore a pasta docs nem AGENTS.md
+!docs/**
+!AGENTS.md
