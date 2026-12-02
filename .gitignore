@@ -22,6 +22,7 @@ logs/*.txt
 
 # Dumps e backups de banco de dados
 *.sql
+!database/migrations/*.sql
 *.sql.gz
 *.bak
 *.dump

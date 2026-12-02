@@ -22,9 +22,9 @@ Este plano segue a **organização sugerida da implementação** descrita no FSD
 ### Fase 2 – Banco de Dados & Migrations
 **Objetivo:** Implementar o esquema relacional MySQL e migrations versionadas.
 - **Checklist**
-  - [ ] Criar arquivos de migration para `users`, `categories`, `credit_cards`, `transactions` e `credit_card_invoices` em `database/migrations/`.
-  - [ ] Definir conexão PDO em `config/config.php` (placeholder DSN).
-  - [ ] Testar criação das tabelas via script de migração.
+  - [x] Criar arquivos de migration para `users`, `categories`, `credit_cards`, `transactions` e `credit_card_invoices` em `database/migrations/`.
+  - [x] Definir conexão PDO em `config/config.php` (placeholder DSN) e `app/models/Database.php`.
+  - [ ] Testar criação das tabelas via script de migração (`php scripts/migrate.php` com MySQL ativo e credenciais locais em `config/config.php`).
 - **Critério de Pronto**: Todas as tabelas são criadas com colunas e índices conforme especificado no FSD.
 - **Áreas Impactadas:** `database/migrations/`, `config/`.
 

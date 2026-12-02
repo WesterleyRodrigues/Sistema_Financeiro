@@ -18,7 +18,7 @@ Options -Indexes
     RewriteEngine On
 
     # Bloqueia acesso direto às pastas sensíveis e de documentação
-    RewriteRule ^(app|config|database|logs|docs)(/|$) - [F,L]
+    RewriteRule ^(app|config|database|logs|docs|scripts)(/|$) - [F,L]
 
     # Encaminha requisições da raiz para a pasta public/
     RewriteCond %{REQUEST_URI} !/public/
