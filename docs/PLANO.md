@@ -24,7 +24,7 @@ Este plano segue a **organização sugerida da implementação** descrita no FSD
 - **Checklist**
   - [x] Criar arquivos de migration para `users`, `categories`, `credit_cards`, `transactions` e `credit_card_invoices` em `database/migrations/`.
   - [x] Definir conexão PDO em `config/config.php` (placeholder DSN) e `app/models/Database.php`.
-  - [ ] Testar criação das tabelas via script de migração (`php scripts/migrate.php` com MySQL ativo e credenciais locais em `config/config.php`).
+  - [x] Testar criação das tabelas via script de migração (`php scripts/migrate.php` com MySQL ativo e credenciais locais em `config/config.php`).
 - **Critério de Pronto**: Todas as tabelas são criadas com colunas e índices conforme especificado no FSD.
 - **Áreas Impactadas:** `database/migrations/`, `config/`.
 
