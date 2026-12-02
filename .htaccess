@@ -1,0 +1,26 @@
+# Desabilita listagem de diretórios em toda a aplicação
+Options -Indexes
+
+# Bloqueia acesso direto a arquivos ocultos (.git, .gitignore, .htaccess, etc.)
+# e arquivos de documentação, scripts SQL, logs ou backups na raiz
+<FilesMatch "(^\.|^(AGENTS\.md|composer\.(json|lock)|package(-lock)?\.json)$|\.(log|sql|bak|dump|md)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Proteção contra acesso direto às pastas internas e encaminhamento para public/
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Bloqueia acesso direto às pastas sensíveis e de documentação
+    RewriteRule ^(app|config|database|logs|docs)(/|$) - [F,L]
+
+    # Encaminha requisições da raiz para a pasta public/
+    RewriteCond %{REQUEST_URI} !/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

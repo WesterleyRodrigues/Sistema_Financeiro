@@ -8,11 +8,11 @@ Este plano segue a **organização sugerida da implementação** descrita no FSD
 ### Fase 1 – Infraestrutura e Base do Projeto
 **Objetivo:** Preparar a estrutura de diretórios, arquivos de configuração e proteções iniciais.
 - **Checklist**
-  - [ ] Criar árvore de diretórios MVC (`app/controllers`, `app/models`, `app/views`).
-  - [ ] Criar diretórios `config`, `database/migrations`, `logs` e `public`.
-  - [ ] Criar `config/config.php` com placeholders seguros (sem credenciais reais).
-  - [ ] Criar `public/index.php` como ponto de entrada único.
-  - [ ] Definir regras de proteção direta a pastas sensíveis (via `.htaccess` ou similar).
+  - [x] Criar árvore de diretórios MVC (`app/controllers`, `app/models`, `app/views`).
+  - [x] Criar diretórios `config`, `database/migrations`, `logs` e `public`.
+  - [x] Criar `config/config.php` com placeholders seguros (sem credenciais reais).
+  - [x] Criar `public/index.php` como ponto de entrada único.
+  - [x] Definir regras de proteção direta a pastas sensíveis (via `.htaccess` ou similar).
 - **Critério de Pronto**: Estrutura de pastas presente, arquivos de configuração existentes e acesso a `public/index.php` funcionando em ambiente XAMPP.
 - **Áreas Impactadas:** `app/`, `config/`, `database/`, `public/`, `logs/`.
 - **Observação:** Esta fase será marcada como concluída ao final da criação dos diretórios e arquivos iniciais.

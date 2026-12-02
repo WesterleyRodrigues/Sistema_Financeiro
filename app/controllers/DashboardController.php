@@ -4,8 +4,14 @@
 
 class DashboardController {
     public function index() {
-        // Carrega a view do dashboard - ainda não implementada
-        require_once __DIR__ . '/../views/dashboard.php';
+        $viewPath = __DIR__ . '/../views/dashboard.php';
+        if (file_exists($viewPath)) {
+            require_once $viewPath;
+            return;
+        }
+
+        // Fallback provisório enquanto a view do Dashboard (Fase 4) ainda não foi criada
+        echo 'Infraestrutura MVC inicializada com sucesso.';
     }
 }
 ?>
