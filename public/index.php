@@ -79,6 +79,44 @@ switch ($uri) {
         $controller->logout();
         break;
 
+    case 'categories':
+        require_once __DIR__ . '/../app/controllers/CategoryController.php';
+        $controller = new CategoryController($baseUrl);
+        $controller->index();
+        break;
+
+    case 'categories/create':
+        require_once __DIR__ . '/../app/controllers/CategoryController.php';
+        $controller = new CategoryController($baseUrl);
+        if ($method === 'POST') {
+            $controller->store();
+        } else {
+            $controller->create();
+        }
+        break;
+
+    case 'categories/edit':
+        require_once __DIR__ . '/../app/controllers/CategoryController.php';
+        $controller = new CategoryController($baseUrl);
+        if ($method === 'POST') {
+            $controller->update();
+        } else {
+            $controller->edit();
+        }
+        break;
+
+    case 'categories/delete':
+        require_once __DIR__ . '/../app/controllers/CategoryController.php';
+        $controller = new CategoryController($baseUrl);
+        $controller->delete();
+        break;
+
+    case 'categories/seed':
+        require_once __DIR__ . '/../app/controllers/CategoryController.php';
+        $controller = new CategoryController($baseUrl);
+        $controller->seedDefaults();
+        break;
+
     default:
         http_response_code(404);
         echo 'Página não encontrada';

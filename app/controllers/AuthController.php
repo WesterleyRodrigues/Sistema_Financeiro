@@ -4,6 +4,7 @@
 
 require_once __DIR__ . '/../helpers/Security.php';
 require_once __DIR__ . '/../models/User.php';
+require_once __DIR__ . '/../models/Category.php';
 
 class AuthController
 {
@@ -173,6 +174,13 @@ class AuthController
 
             $passwordHash = password_hash($password, PASSWORD_BCRYPT);
             $userId = User::create($name, $email, $passwordHash);
+
+            // Cria categorias padrão iniciais para a nova conta
+            try {
+                Category::seedDefaultCategories($userId);
+            } catch (Throwable $seedError) {
+                Security::logError('Erro ao criar categorias padrão no registro do usuário', $seedError);
+            }
 
             Security::logSecurity('user_registered', ['user_id' => $userId]);
             Security::setFlash('success', 'Conta criada com sucesso! Faça login para acessar.');

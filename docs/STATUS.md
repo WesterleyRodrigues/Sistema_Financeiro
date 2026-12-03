@@ -1,8 +1,8 @@
 ## Status do Projeto
 
-- **Fase atual:** 4 – Painel Principal (Dashboard) (concluída)
+- **Fase atual:** 5 – Módulo de Categorias (concluída)
 - **Git:** repositório inicializado na branch `main`, `.gitignore` e `.gitattributes` configurados e sincronizados com `origin/main`.
-- **Próxima fase:** 5 – Módulo de Categorias.
+- **Próxima fase:** 6 – Módulo de Cartões de Crédito & Faturas.
 
 ### Checklist da Etapa Git & GitHub
 - [x] Git verificado/inicializado (`main`)
@@ -20,7 +20,7 @@
 | 2 | Banco de Dados & Migrations | ✅ (3/3 itens no `docs/PLANO.md`, validado pelo usuário no XAMPP) |
 | 3 | Autenticação & Sessão | ✅ (4/4 itens no `docs/PLANO.md`) |
 | 4 | Dashboard | ✅ (4/4 itens no `docs/PLANO.md`) |
-| 5 | Módulo de Categorias | ❌ |
+| 5 | Módulo de Categorias | ✅ (2/2 itens no `docs/PLANO.md`) |
 | 6 | Cartões de Crédito & Faturas | ❌ |
 | 7 | Transações | ❌ |
 | 8 | Logs, Segurança & Auditoria | ❌ |
@@ -61,4 +61,18 @@
   - Teste CLI de validação (`test_phase4.php` com `zend.assertions=1`): formatação monetária, renderização da view, navegação mensal, atributos de privacidade, numeração tabular (`ep-tnum`) e escape XSS aprovados (`PHASE4_CLI_CHECKS_OK`).
   - Validação visual no navegador e consulta ao MySQL local ficam pendentes de conferência pelo usuário no ambiente XAMPP.
 
-**Última atualização:** 2026-12-02 21:12 (UTC-3)
+### Registro da Fase 5 – Módulo de Categorias
+- **Tarefas concluídas:**
+  - Criado `app/models/Category.php` com CRUD completo isolado por `user_id` (`findAllByUser`, `countByTypeForUser`, `findByIdForUser`, `existsNameForUser`, `create`, `update`, `hasLinkedTransactions`, `deleteForUser`, `seedDefaultCategories`), campos de auditoria (`created_by`, `updated_by`) e trava de integridade contra exclusão com transações vinculadas.
+  - Criado `app/controllers/CategoryController.php` com rotas protegidas por `Security::requireAuth`, validação de entrada, CSRF token em ações POST, verificação de propriedade, bloqueio de exclusão com vínculo e geração de categorias padrão.
+  - Criado `app/views/partials/sidebar.php` compartilhado entre Dashboard e Categorias (ativando o link `Categorias`), evitando duplicação de HTML.
+  - Criadas as views `app/views/categories/index.php` e `app/views/categories/form.php` seguindo o design system *Executive Precision*.
+  - Atualizado `app/controllers/AuthController.php` para semear categorias padrão no registro de novos usuários.
+  - Atualizado `public/index.php` com as rotas `/categories`, `/categories/create`, `/categories/edit`, `/categories/delete` e `/categories/seed`.
+  - Atualizado `public/assets/css/app.css` com estilos para filtros em pill, ações de tabela, botão destrutivo e formulário interno.
+- **Testes executados:**
+  - Verificação de sintaxe (`C:\xampp\php\php.exe -l`) em todos os 8 arquivos PHP criados/alterados: sem erros.
+  - Teste CLI de validação (`test_phase5.php` com `zend.assertions=1`): validação de entrada, renderização das views, escape XSS, proteção CSRF, bloqueio visual de categoria em uso e sidebar compartilhada aprovados (`PHASE5_CLI_CHECKS_OK`).
+  - Validação visual no navegador e testes de persistência no MySQL local ficam pendentes de conferência pelo usuário no ambiente XAMPP.
+
+**Última atualização:** 2026-12-02 21:26 (UTC-3)

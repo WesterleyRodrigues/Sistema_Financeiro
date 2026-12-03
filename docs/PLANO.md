@@ -57,8 +57,8 @@ Este plano segue a **organização sugerida da implementação** descrita no FSD
 ### Fase 5 – Módulo de Categorias
 **Objetivo:** Gerenciar categorias de receitas e despesas.
 - **Checklist**
-  - [ ] CRUD de categorias (controller, model, views).
-  - [ ] Regra de integridade: impedir exclusão de categoria com transações vinculadas.
+  - [x] CRUD de categorias (controller, model, views).
+  - [x] Regra de integridade: impedir exclusão de categoria com transações vinculadas.
 - **Critério de Pronto**: Usuário pode criar, editar, listar e excluir categorias respeitando a regra de integridade.
 
 ---
