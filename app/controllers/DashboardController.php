@@ -3,6 +3,7 @@
 // Controlador do Painel Principal (protegido por autenticação).
 
 require_once __DIR__ . '/../helpers/Security.php';
+require_once __DIR__ . '/../models/Dashboard.php';
 
 class DashboardController
 {
@@ -19,51 +20,119 @@ class DashboardController
         return ($this->baseUrl === '' ? '' : $this->baseUrl) . '/' . $cleanPath;
     }
 
+    /**
+     * Formata um valor numérico para moeda brasileira (R$).
+     */
+    public static function formatCurrency(float $value): string
+    {
+        $prefix = $value < 0 ? '-R$ ' : 'R$ ';
+        return $prefix . number_format(abs($value), 2, ',', '.');
+    }
+
+    /**
+     * Valida e resolve o período YYYY-MM informado via query string.
+     *
+     * @return array{year: int, month: int, period: string, label: string, prevPeriod: string, nextPeriod: string, currentPeriod: string, isCurrentMonth: bool}
+     */
+    private function resolvePeriod(?string $rawPeriod): array
+    {
+        $currentYear = (int) date('Y');
+        $currentMonth = (int) date('n');
+        $year = $currentYear;
+        $month = $currentMonth;
+
+        if (is_string($rawPeriod) && preg_match('/^(\d{4})-(0[1-9]|1[0-2])$/', trim($rawPeriod), $matches)) {
+            $parsedYear = (int) $matches[1];
+            $parsedMonth = (int) $matches[2];
+            if ($parsedYear >= 2000 && $parsedYear <= 2100) {
+                $year = $parsedYear;
+                $month = $parsedMonth;
+            }
+        }
+
+        $monthNames = [
+            1 => 'Janeiro',
+            2 => 'Fevereiro',
+            3 => 'Março',
+            4 => 'Abril',
+            5 => 'Maio',
+            6 => 'Junho',
+            7 => 'Julho',
+            8 => 'Agosto',
+            9 => 'Setembro',
+            10 => 'Outubro',
+            11 => 'Novembro',
+            12 => 'Dezembro',
+        ];
+
+        $timestamp = mktime(0, 0, 0, $month, 1, $year);
+        $prevPeriod = date('Y-m', strtotime('-1 month', $timestamp));
+        $nextPeriod = date('Y-m', strtotime('+1 month', $timestamp));
+        $period = sprintf('%04d-%02d', $year, $month);
+        $currentPeriod = sprintf('%04d-%02d', $currentYear, $currentMonth);
+
+        return [
+            'year' => $year,
+            'month' => $month,
+            'period' => $period,
+            'label' => ($monthNames[$month] ?? '') . ' / ' . $year,
+            'prevPeriod' => $prevPeriod,
+            'nextPeriod' => $nextPeriod,
+            'currentPeriod' => $currentPeriod,
+            'isCurrentMonth' => $period === $currentPeriod,
+        ];
+    }
+
     public function index(): void
     {
         Security::requireAuth($this->url('login'));
 
         $user = Security::currentUser();
+        $userId = (int) ($user['id'] ?? 0);
         $baseUrl = $this->baseUrl;
-        $viewPath = __DIR__ . '/../views/dashboard.php';
 
-        if (file_exists($viewPath)) {
-            require_once $viewPath;
-            return;
+        $periodInfo = $this->resolvePeriod($_GET['period'] ?? null);
+
+        $summary = [
+            'total_income' => 0.0,
+            'total_expense' => 0.0,
+            'monthly_balance' => 0.0,
+            'paid_income' => 0.0,
+            'paid_expense' => 0.0,
+            'realized_balance' => 0.0,
+            'pending_income' => 0.0,
+            'pending_expense' => 0.0,
+            'total_count' => 0,
+        ];
+        $recentTransactions = [];
+        $dueAlerts = [];
+        $loadError = null;
+
+        try {
+            $dashboardModel = new Dashboard();
+            $summary = $dashboardModel->getMonthlySummary($userId, $periodInfo['year'], $periodInfo['month']);
+            $recentTransactions = $dashboardModel->getRecentMonthlyTransactions($userId, $periodInfo['year'], $periodInfo['month'], 10);
+            $dueAlerts = $dashboardModel->getDueAlerts($userId, 7, 8);
+        } catch (Throwable $e) {
+            Security::logError('Falha ao carregar dados do Painel Principal', $e);
+            $loadError = 'Não foi possível carregar os dados financeiros no momento. Tente novamente em instantes.';
         }
 
-        // Fallback provisório enquanto a view do Dashboard (Fase 4) ainda não foi criada
-        $userName = Security::e($user['name'] ?? 'Usuário');
-        $userEmail = Security::e($user['email'] ?? '');
-        $logoutUrl = Security::e($this->url('logout'));
-        $cssUrl = Security::e($this->url('assets/css/app.css'));
-        $csrfField = Security::csrfField();
+        $overdueCount = 0;
+        $upcomingCount = 0;
+        $alertsTotalAmount = 0.0;
+        foreach ($dueAlerts as $alert) {
+            $alertsTotalAmount += (float) ($alert['amount'] ?? 0);
+            if (!empty($alert['is_overdue'])) {
+                $overdueCount++;
+            } else {
+                $upcomingCount++;
+            }
+        }
 
-        echo <<<HTML
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel Principal — Gestão Financeira Pessoal</title>
-    <link rel="stylesheet" href="{$cssUrl}">
-</head>
-<body class="ep-body">
-    <main class="ep-auth-shell">
-        <section class="ep-card ep-auth-card">
-            <div class="ep-badge ep-badge-success" style="margin-bottom: 1rem;">Sessão Ativa</div>
-            <h1 class="ep-headline-lg" style="margin-bottom: 0.5rem;">Olá, {$userName}</h1>
-            <p class="ep-text-muted" style="margin-bottom: 1.5rem;">
-                Autenticação concluída para <strong>{$userEmail}</strong>. O Painel Principal completo será construído na Fase 4.
-            </p>
-            <form method="POST" action="{$logoutUrl}">
-                {$csrfField}
-                <button type="submit" class="ep-btn ep-btn-secondary ep-btn-block">Sair da conta</button>
-            </form>
-        </section>
-    </main>
-</body>
-</html>
-HTML;
+        $flashSuccess = Security::getFlash('success');
+        $flashError = Security::getFlash('error');
+
+        require __DIR__ . '/../views/dashboard.php';
     }
 }

@@ -1,8 +1,8 @@
 ## Status do Projeto
 
-- **Fase atual:** 3 – Autenticação & Sessão (concluída)
+- **Fase atual:** 4 – Painel Principal (Dashboard) (concluída)
 - **Git:** repositório inicializado na branch `main`, `.gitignore` e `.gitattributes` configurados e sincronizados com `origin/main`.
-- **Próxima fase:** 4 – Painel Principal (Dashboard).
+- **Próxima fase:** 5 – Módulo de Categorias.
 
 ### Checklist da Etapa Git & GitHub
 - [x] Git verificado/inicializado (`main`)
@@ -19,7 +19,7 @@
 | 1 | Infraestrutura e Base do Projeto | ✅ (5/5 itens no `docs/PLANO.md`) |
 | 2 | Banco de Dados & Migrations | ✅ (3/3 itens no `docs/PLANO.md`, validado pelo usuário no XAMPP) |
 | 3 | Autenticação & Sessão | ✅ (4/4 itens no `docs/PLANO.md`) |
-| 4 | Dashboard | ❌ |
+| 4 | Dashboard | ✅ (4/4 itens no `docs/PLANO.md`) |
 | 5 | Módulo de Categorias | ❌ |
 | 6 | Cartões de Crédito & Faturas | ❌ |
 | 7 | Transações | ❌ |
@@ -49,4 +49,16 @@
   - Testes CLI de CSRF, escape XSS, `password_hash`/`password_verify` e renderização das views: todos aprovados (`ALL_CLI_CHECKS_OK`).
   - Testes de integração com MySQL e navegador ficam pendentes de validação manual pelo usuário no ambiente XAMPP (no sandbox não há acesso de rede local para MySQL/porta HTTP).
 
-**Última atualização:** 2026-12-02 20:57 (UTC-3)
+### Registro da Fase 4 – Painel Principal (Dashboard)
+- **Tarefas concluídas:**
+  - Criado `app/models/Dashboard.php` com consultas PDO preparadas e isoladas por `user_id` (`getMonthlySummary`, `getRecentMonthlyTransactions`, `getDueAlerts`).
+  - Atualizado `app/controllers/DashboardController.php` com validação de período (`YYYY-MM`), cálculo de navegação mês a mês, formatação monetária em `R$` (`formatCurrency`), tratamento de exceções com `Security::logError` e renderização da view.
+  - Criada a view `app/views/dashboard.php` seguindo o design system *Executive Precision* (sidebar fixa responsiva, topbar com seletor mês a mês, botão de privacidade rápida, banner de alertas de vencimento, 3 cards KPI com `ep-tnum`, listagem resumida de lançamentos e lista de alertas de vencimento).
+  - Atualizado `public/assets/css/app.css` com estilos do shell do Dashboard, KPI cards, tabelas, badges e responsividade.
+  - Criado `public/assets/js/dashboard.js` para alternância do modo de privacidade rápida (com `localStorage`) e menu mobile.
+- **Testes executados:**
+  - Verificação de sintaxe (`C:\xampp\php\php.exe -l`) em `app/models/Dashboard.php`, `app/controllers/DashboardController.php`, `app/views/dashboard.php` e `public/index.php`: sem erros.
+  - Teste CLI de validação (`test_phase4.php` com `zend.assertions=1`): formatação monetária, renderização da view, navegação mensal, atributos de privacidade, numeração tabular (`ep-tnum`) e escape XSS aprovados (`PHASE4_CLI_CHECKS_OK`).
+  - Validação visual no navegador e consulta ao MySQL local ficam pendentes de conferência pelo usuário no ambiente XAMPP.
+
+**Última atualização:** 2026-12-02 21:12 (UTC-3)

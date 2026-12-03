@@ -45,10 +45,10 @@ Este plano segue a **organização sugerida da implementação** descrita no FSD
 ### Fase 4 – Painel Principal (Dashboard)
 **Objetivo:** Exibir resumo financeiro mensal (saldo, entradas, saídas, alertas).
 - **Checklist**
-  - [ ] Controller `DashboardController.php`.
-  - [ ] View `dashboard.php` com cards KPI usando design system *Executive Precision*.
-  - [ ] Implementar consulta resumida ao banco.
-  - [ ] Botão de privacidade rápida (ocultar valores).
+  - [x] Controller `DashboardController.php`.
+  - [x] View `dashboard.php` com cards KPI usando design system *Executive Precision*.
+  - [x] Implementar consulta resumida ao banco.
+  - [x] Botão de privacidade rápida (ocultar valores).
 - **Critério de Pronto**: Dashboard mostra métricas corretas e segue as diretrizes visuais do `DESIGN.md`.
 - **Áreas Impactadas:** `app/controllers/`, `app/views/`.
 
