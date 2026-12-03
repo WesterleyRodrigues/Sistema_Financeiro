@@ -1,0 +1,296 @@
+/* Executive Precision Design System — Gestão Financeira Pessoal */
+:root {
+    --ep-bg: #F8FAFC;
+    --ep-surface: #FFFFFF;
+    --ep-border: #E2E8F0;
+    --ep-border-input: #CBD5E1;
+    --ep-text-heading: #0F172A;
+    --ep-text-body: #334155;
+    --ep-text-muted: #64748B;
+    --ep-placeholder: #94A3B8;
+
+    --ep-primary: #2563EB;
+    --ep-primary-hover: #1D4ED8;
+    --ep-primary-active: #1E40AF;
+
+    --ep-success-bg: #ECFDF5;
+    --ep-success-text: #047857;
+    --ep-success-border: #A7F3D0;
+
+    --ep-warning-bg: #FFFBEB;
+    --ep-warning-text: #B45309;
+    --ep-warning-border: #FDE68A;
+
+    --ep-error: #E11D48;
+    --ep-error-hover: #BE123C;
+    --ep-error-bg: #FFF1F2;
+    --ep-error-text: #BE123C;
+    --ep-error-border: #FECDD3;
+
+    --ep-shadow-level-1: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.02);
+    --ep-shadow-level-2: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+
+    --ep-radius: 0.5rem;
+    --ep-radius-lg: 1rem;
+    --ep-radius-pill: 9999px;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+
+.ep-body {
+    background-color: var(--ep-bg);
+    color: var(--ep-text-body);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+}
+
+.ep-tnum {
+    font-feature-settings: "tnum" 1;
+}
+
+/* Tipografia */
+.ep-headline-lg {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 32px;
+    letter-spacing: -0.015em;
+    color: var(--ep-text-heading);
+    margin: 0;
+}
+
+.ep-headline-sm {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+    letter-spacing: -0.005em;
+    color: var(--ep-text-heading);
+    margin: 0;
+}
+
+.ep-text-muted {
+    color: var(--ep-text-muted);
+    font-size: 14px;
+    line-height: 20px;
+    margin: 0;
+}
+
+/* Layout de Autenticação */
+.ep-auth-shell {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+}
+
+.ep-card {
+    background-color: var(--ep-surface);
+    border: 1px solid var(--ep-border);
+    border-radius: var(--ep-radius-lg);
+    box-shadow: var(--ep-shadow-level-1);
+}
+
+.ep-auth-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 2rem;
+}
+
+.ep-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.ep-brand-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--ep-radius);
+    flex-shrink: 0;
+}
+
+.ep-brand-subtitle {
+    font-size: 12px;
+    color: var(--ep-text-muted);
+}
+
+/* Formulários */
+.ep-form-group {
+    margin-bottom: 1rem;
+}
+
+.ep-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: 0.01em;
+    color: var(--ep-text-heading);
+    margin-bottom: 0.375rem;
+}
+
+.ep-input {
+    width: 100%;
+    height: 40px;
+    padding: 0 0.75rem;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ep-text-heading);
+    background-color: var(--ep-surface);
+    border: 1px solid var(--ep-border-input);
+    border-radius: var(--ep-radius);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ep-input::placeholder {
+    color: var(--ep-placeholder);
+}
+
+.ep-input:focus {
+    outline: none;
+    border-color: var(--ep-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.ep-input.is-invalid {
+    border-color: var(--ep-error);
+}
+
+.ep-input.is-invalid:focus {
+    box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.15);
+}
+
+.ep-field-error {
+    color: var(--ep-error-text);
+    font-size: 12px;
+    line-height: 16px;
+    margin-top: 0.25rem;
+}
+
+.ep-field-hint {
+    color: var(--ep-text-muted);
+    font-size: 12px;
+    line-height: 16px;
+    margin-top: 0.25rem;
+}
+
+/* Botões */
+.ep-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: var(--ep-radius);
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ep-btn-block {
+    width: 100%;
+}
+
+.ep-btn-primary {
+    background-color: var(--ep-primary);
+    color: #FFFFFF;
+}
+
+.ep-btn-primary:hover {
+    background-color: var(--ep-primary-hover);
+}
+
+.ep-btn-primary:active {
+    background-color: var(--ep-primary-active);
+}
+
+.ep-btn-secondary {
+    background-color: var(--ep-surface);
+    color: var(--ep-text-body);
+    border-color: var(--ep-border-input);
+}
+
+.ep-btn-secondary:hover {
+    background-color: var(--ep-bg);
+    color: var(--ep-text-heading);
+}
+
+/* Alertas & Badges */
+.ep-alert {
+    padding: 0.75rem 1rem;
+    border-radius: var(--ep-radius);
+    border: 1px solid transparent;
+    font-size: 13px;
+    line-height: 18px;
+    margin-bottom: 1rem;
+}
+
+.ep-alert-error {
+    background-color: var(--ep-error-bg);
+    color: var(--ep-error-text);
+    border-color: var(--ep-error-border);
+}
+
+.ep-alert-success {
+    background-color: var(--ep-success-bg);
+    color: var(--ep-success-text);
+    border-color: var(--ep-success-border);
+}
+
+.ep-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: var(--ep-radius-pill);
+    border: 1px solid transparent;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 14px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.ep-badge-success {
+    background-color: var(--ep-success-bg);
+    color: var(--ep-success-text);
+    border-color: var(--ep-success-border);
+}
+
+.ep-auth-footer {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--ep-border);
+    text-align: center;
+    font-size: 13px;
+    color: var(--ep-text-muted);
+}
+
+.ep-link {
+    color: var(--ep-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.ep-link:hover {
+    color: var(--ep-primary-hover);
+    text-decoration: underline;
+}

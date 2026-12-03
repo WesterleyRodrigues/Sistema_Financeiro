@@ -1,8 +1,8 @@
 ## Status do Projeto
 
-- **Fase atual:** 2 – Banco de Dados & Migrations (concluída)
+- **Fase atual:** 3 – Autenticação & Sessão (concluída)
 - **Git:** repositório inicializado na branch `main`, `.gitignore` e `.gitattributes` configurados e sincronizados com `origin/main`.
-- **Próxima fase:** 3 – Autenticação & Sessão.
+- **Próxima fase:** 4 – Painel Principal (Dashboard).
 
 ### Checklist da Etapa Git & GitHub
 - [x] Git verificado/inicializado (`main`)
@@ -18,7 +18,7 @@
 |------|----------|-----------|
 | 1 | Infraestrutura e Base do Projeto | ✅ (5/5 itens no `docs/PLANO.md`) |
 | 2 | Banco de Dados & Migrations | ✅ (3/3 itens no `docs/PLANO.md`, validado pelo usuário no XAMPP) |
-| 3 | Autenticação & Sessão | ❌ |
+| 3 | Autenticação & Sessão | ✅ (4/4 itens no `docs/PLANO.md`) |
 | 4 | Dashboard | ❌ |
 | 5 | Módulo de Categorias | ❌ |
 | 6 | Cartões de Crédito & Faturas | ❌ |
@@ -36,4 +36,17 @@
 - **Validação no ambiente local:**
   - Teste da Fase 2 confirmado como executado pelo usuário no ambiente XAMPP.
 
-**Última atualização:** 2026-12-02 20:54 (UTC-3)
+### Registro da Fase 3 – Autenticação & Sessão
+- **Tarefas concluídas:**
+  - Criado `app/helpers/Security.php` com proteção XSS (`Security::e`), CSRF token (`csrfToken`, `csrfField`, `verifyCsrfToken`), controle de sessão, timeout por inatividade (`1800s`), proteção de rotas (`requireAuth`, `requireGuest`) e logs em `logs/security.log` e `logs/error.log`.
+  - Criado `app/models/User.php` com consultas PDO preparadas (`findByEmail`, `findById`, `emailExists`, `create`).
+  - Criado `app/controllers/AuthController.php` com `showLogin`, `login` (com `password_verify` e `session_regenerate_id(true)`), `showRegister`, `register` (com `password_hash(..., PASSWORD_BCRYPT)`), e `logout` (com `destroySession` via POST + CSRF).
+  - Atualizado `app/controllers/DashboardController.php` para exigir autenticação e exibir tela provisória com botão de logout seguro.
+  - Criadas as views `app/views/auth/login.php` e `app/views/auth/register.php`, além de `public/assets/css/app.css` (design system *Executive Precision*) e `public/assets/img/logo.svg`.
+  - Atualizado `public/index.php` com roteamento para `/login`, `/register`, `/logout`, `/dashboard` e `/`.
+- **Testes executados:**
+  - Verificação de sintaxe (`php -l`) em todos os 7 arquivos PHP criados/alterados: sem erros.
+  - Testes CLI de CSRF, escape XSS, `password_hash`/`password_verify` e renderização das views: todos aprovados (`ALL_CLI_CHECKS_OK`).
+  - Testes de integração com MySQL e navegador ficam pendentes de validação manual pelo usuário no ambiente XAMPP (no sandbox não há acesso de rede local para MySQL/porta HTTP).
+
+**Última atualização:** 2026-12-02 20:57 (UTC-3)

@@ -33,10 +33,10 @@ Este plano segue a **organização sugerida da implementação** descrita no FSD
 ### Fase 3 – Autenticação & Sessão
 **Objetivo:** Implementar login, cadastro e gerenciamento de sessão segura.
 - **Checklist**
-  - [ ] Controlador `AuthController.php` (login, registro, logout).
-  - [ ] Views `login.php`, `register.php`.
-  - [ ] Uso de `password_hash`/`password_verify` e sessão PHP com `HttpOnly`.
-  - [ ] Regeneração de session ID após login.
+  - [x] Controlador `AuthController.php` (login, registro, logout).
+  - [x] Views `login.php`, `register.php`.
+  - [x] Uso de `password_hash`/`password_verify` e sessão PHP com `HttpOnly`.
+  - [x] Regeneração de session ID após login.
 - **Critério de Pronto**: Usuário pode registrar, autenticar e permanecer logado; sessões são invalidadas ao logout.
 - **Áreas Impactadas:** `app/controllers/`, `app/views/`, `app/models/` (User model).
 

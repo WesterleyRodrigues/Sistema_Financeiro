@@ -36,7 +36,6 @@ node_modules/
 # Build artefacts (se houver)
 public/build/
 public/dist/
-public/assets/
 
 # IDE / editor settings
 .idea/
@@ -61,6 +60,7 @@ xampp/tmp/
 *.jpg
 *.jpeg
 *.svg
+!public/assets/img/logo.svg
 
 # Ignorar arquivos de backup de código
 *~

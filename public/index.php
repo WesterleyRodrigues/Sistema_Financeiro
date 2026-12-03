@@ -1,40 +1,86 @@
 <?php
 // public/index.php
 // Ponto de entrada único da aplicação MVC.
-// Carrega config, inicia sessão e delega a rota ao front controller.
+// Carrega config, inicia sessão segura e delega a rota ao controlador apropriado.
 
 $config = require __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../app/helpers/Security.php';
 
 // Iniciar sessão segura conforme config
 $sessionConfig = $config['session'] ?? [];
-ini_set('session.gc_maxlifetime', (string) ($sessionConfig['gc_maxlifetime'] ?? 1800));
+$maxLifetime = (int) ($sessionConfig['gc_maxlifetime'] ?? 1800);
+ini_set('session.gc_maxlifetime', (string) $maxLifetime);
 session_set_cookie_params([
+    'lifetime' => 0,
+    'path' => '/',
     'httponly' => (bool) ($sessionConfig['cookie_httponly'] ?? true),
     'samesite' => 'Lax',
 ]);
-session_name($sessionConfig['name'] ?? 'sfp_session');
+session_name((string) ($sessionConfig['name'] ?? 'sfp_session'));
 session_start();
 
-// Front controller simples – redireciona para controlador apropriado
+// Verifica expiração por inatividade
+Security::checkSessionTimeout($maxLifetime);
+
+// Normalização da rota e baseUrl (suporta PHP built-in server, /public e rewrite na raiz)
 $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/';
 $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
-if ($scriptDir !== '/' && $scriptDir !== '.' && str_starts_with($requestPath, $scriptDir)) {
-    $requestPath = substr($requestPath, strlen($scriptDir));
-}
-$uri = trim($requestPath, '/');
+$baseUrl = '';
 
-// Roteamento básico (exemplo)
+if ($scriptDir !== '/' && $scriptDir !== '.' && $scriptDir !== '') {
+    if (str_starts_with($requestPath, $scriptDir)) {
+        $requestPath = substr($requestPath, strlen($scriptDir));
+        $baseUrl = $scriptDir;
+    } elseif (str_ends_with($scriptDir, '/public')) {
+        $rootDir = substr($scriptDir, 0, -strlen('/public'));
+        if ($rootDir !== '' && str_starts_with($requestPath, $rootDir)) {
+            $requestPath = substr($requestPath, strlen($rootDir));
+            $baseUrl = $rootDir;
+        }
+    }
+}
+
+$uri = trim((string) $requestPath, '/');
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+// Roteamento principal
 switch ($uri) {
     case '':
     case 'index.php':
     case 'dashboard':
         require_once __DIR__ . '/../app/controllers/DashboardController.php';
-        $controller = new DashboardController();
+        $controller = new DashboardController($baseUrl);
         $controller->index();
         break;
+
+    case 'login':
+        require_once __DIR__ . '/../app/controllers/AuthController.php';
+        $controller = new AuthController($baseUrl);
+        if ($method === 'POST') {
+            $controller->login();
+        } else {
+            $controller->showLogin();
+        }
+        break;
+
+    case 'register':
+        require_once __DIR__ . '/../app/controllers/AuthController.php';
+        $controller = new AuthController($baseUrl);
+        if ($method === 'POST') {
+            $controller->register();
+        } else {
+            $controller->showRegister();
+        }
+        break;
+
+    case 'logout':
+        require_once __DIR__ . '/../app/controllers/AuthController.php';
+        $controller = new AuthController($baseUrl);
+        $controller->logout();
+        break;
+
     default:
         http_response_code(404);
-        echo "Página não encontrada";
+        echo 'Página não encontrada';
         break;
 }
-?>
