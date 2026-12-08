@@ -6,6 +6,10 @@
 $config = require __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../app/helpers/Security.php';
 
+// Handlers globais de erro/exceção e cabeçalhos HTTP de segurança
+Security::registerErrorHandlers((bool) ($config['app']['debug'] ?? false));
+Security::sendSecurityHeaders();
+
 // Iniciar sessão segura conforme config
 $sessionConfig = $config['session'] ?? [];
 $maxLifetime = (int) ($sessionConfig['gc_maxlifetime'] ?? 1800);
@@ -42,6 +46,12 @@ if ($scriptDir !== '/' && $scriptDir !== '.' && $scriptDir !== '') {
 
 $uri = trim((string) $requestPath, '/');
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+// Middleware centralizado de autenticação para rotas privadas
+$publicRoutes = ['login', 'register'];
+if (!in_array($uri, $publicRoutes, true)) {
+    Security::requireAuth($baseUrl . '/login');
+}
 
 // Roteamento principal
 switch ($uri) {

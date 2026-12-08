@@ -1,8 +1,8 @@
 ## Status do Projeto
 
-- **Fase atual:** 7 – Módulo de Transações (concluída)
+- **Fase atual:** 8 – Logs, Segurança & Auditoria (concluída)
 - **Git:** repositório inicializado na branch `main`, `.gitignore` e `.gitattributes` configurados e sincronizados com `origin/main`.
-- **Próxima fase:** 8 – Logs, Segurança & Auditoria.
+- **Próxima fase:** 9 – Revisão Final & Produção.
 
 ### Checklist da Etapa Git & GitHub
 - [x] Git verificado/inicializado (`main`)
@@ -23,7 +23,7 @@
 | 5 | Módulo de Categorias | ✅ (2/2 itens no `docs/PLANO.md`) |
 | 6 | Cartões de Crédito & Faturas | ✅ (3/3 itens no `docs/PLANO.md`) |
 | 7 | Transações | ✅ (3/3 itens no `docs/PLANO.md`) |
-| 8 | Logs, Segurança & Auditoria | ❌ |
+| 8 | Logs, Segurança & Auditoria | ✅ (4/4 itens no `docs/PLANO.md`) |
 | 9 | Revisão Final & Produção | ❌ |
 
 ### Registro da Fase 2 – Banco de Dados & Migrations
@@ -98,4 +98,13 @@
   - Teste CLI unitário (`test_phase7.php` com `zend.assertions=1`): ajuste de datas recorrentes (meses com menos dias e ano bissexto), formatação monetária, renderização das views, numeração tabular (`ep-tnum`), badge `Recorrente`, CSRF e escape XSS aprovados (`PHASE7_CLI_CHECKS_OK`).
   - Validação visual no navegador e persistência no MySQL local ficam pendentes de conferência pelo usuário no ambiente XAMPP.
 
-**Última atualização:** 2026-12-08 20:39 (UTC-3)
+### Registro da Fase 8 – Logs, Segurança & Auditoria
+- **Tarefas concluídas:**
+  - Adicionados handlers globais de erro, exceção e desligamento fatal (`Security::registerErrorHandlers`) em `app/helpers/Security.php`, gravando falhas em `logs/error.log` e exibindo página de erro genérica (`Security::renderGenericErrorPage`) sem expor detalhes internos em produção.
+  - Adicionados cabeçalhos HTTP de segurança (`Security::sendSecurityHeaders`: `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`).
+  - Ativado o middleware centralizado de autenticação em `public/index.php` para todas as rotas privadas (mantendo `login` e `register` como rotas públicas) e mantendo os registros de segurança em `logs/security.log`.
+- **Testes executados:**
+  - Verificação de sintaxe (`C:\xampp\php\php.exe -l`) em `app/helpers/Security.php` e `public/index.php`: sem erros.
+  - Validação visual no navegador e testes de fluxo no MySQL local ficam pendentes de conferência pelo usuário no ambiente XAMPP.
+
+**Última atualização:** 2026-12-08 20:50 (UTC-3)

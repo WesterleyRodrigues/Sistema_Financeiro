@@ -218,4 +218,81 @@ class Security
         $line = sprintf("[%s] %s%s%s", date('Y-m-d H:i:s'), $message, $details, PHP_EOL);
         @file_put_contents($logDir . '/error.log', $line, FILE_APPEND | LOCK_EX);
     }
+
+    /**
+     * Envia cabeçalhos HTTP de segurança básicos.
+     */
+    public static function sendSecurityHeaders(): void
+    {
+        if (headers_sent()) {
+            return;
+        }
+
+        header('X-Frame-Options: DENY');
+        header('X-Content-Type-Options: nosniff');
+        header('Referrer-Policy: strict-origin-when-cross-origin');
+        header('Permissions-Policy: geolocation=(), microphone=(), camera=()');
+    }
+
+    /**
+     * Registra handlers globais de erros, exceções e desligamento fatal.
+     */
+    public static function registerErrorHandlers(bool $displayErrors = false): void
+    {
+        ini_set('display_errors', $displayErrors ? '1' : '0');
+        error_reporting(E_ALL);
+
+        set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
+            if (!(error_reporting() & $severity)) {
+                return false;
+            }
+            throw new ErrorException($message, 0, $severity, $file, $line);
+        });
+
+        set_exception_handler(static function (Throwable $exception) use ($displayErrors): void {
+            self::logError('Exceção não tratada', $exception);
+            self::renderGenericErrorPage(500, $displayErrors ? $exception->getMessage() : null);
+        });
+
+        register_shutdown_function(static function () use ($displayErrors): void {
+            $error = error_get_last();
+            if ($error === null) {
+                return;
+            }
+
+            $fatalTypes = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR];
+            if (!in_array($error['type'], $fatalTypes, true)) {
+                return;
+            }
+
+            $exception = new ErrorException($error['message'], 0, $error['type'], $error['file'], $error['line']);
+            self::logError('Erro fatal', $exception);
+            self::renderGenericErrorPage(500, $displayErrors ? $error['message'] : null);
+        });
+    }
+
+    /**
+     * Renderiza uma página de erro genérica e segura sem expor detalhes internos.
+     */
+    public static function renderGenericErrorPage(int $statusCode = 500, ?string $debugMessage = null): void
+    {
+        if (!headers_sent()) {
+            http_response_code($statusCode);
+            header('Content-Type: text/html; charset=UTF-8');
+        }
+
+        $safeDetail = $debugMessage !== null
+            ? '<p style="margin-top:12px;font-size:13px;color:#64748B;">Detalhe (debug): ' . self::e($debugMessage) . '</p>'
+            : '';
+
+        echo '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">'
+            . '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+            . '<title>Erro interno - Gestão Financeira Pessoal</title></head>'
+            . '<body style="margin:0;background:#F8FAFC;font-family:Inter,system-ui,sans-serif;color:#0F172A;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;">'
+            . '<div style="max-width:460px;width:100%;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:32px;text-align:center;box-shadow:0 1px 3px rgba(15,23,42,0.04);">'
+            . '<h1 style="margin:0 0 8px;font-size:20px;font-weight:600;">Ocorreu um erro inesperado</h1>'
+            . '<p style="margin:0;font-size:14px;color:#475569;line-height:1.5;">Não foi possível processar sua solicitação no momento. Tente novamente em instantes.</p>'
+            . $safeDetail
+            . '</div></body></html>';
+    }
 }

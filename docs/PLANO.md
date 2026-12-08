@@ -86,10 +86,10 @@ Este plano segue a **organização sugerida da implementação** descrita no FSD
 ### Fase 8 – Logs, Segurança & Auditoria
 **Objetivo:** Implementar logging de erro e segurança conforme FSD.
 - **Checklist**
-  - [ ] Arquivo de log de erros em `logs/error.log` (fora da pasta pública).
-  - [ ] Log de segurança (`logs/security.log`).
-  - [ ] Middleware de verificação de autenticação em rotas privadas.
-  - [ ] Validação de entrada em todos os formulários.
+  - [x] Arquivo de log de erros em `logs/error.log` (fora da pasta pública).
+  - [x] Log de segurança (`logs/security.log`).
+  - [x] Middleware de verificação de autenticação em rotas privadas.
+  - [x] Validação de entrada em todos os formulários.
 - **Critério de Pronto**: Falhas são registradas, tentativas de acesso não autorizado são logadas e mensagens ao usuário são genéricas.
 
 ---
