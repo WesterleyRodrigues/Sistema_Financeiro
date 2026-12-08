@@ -935,3 +935,58 @@ body {
     padding-top: 1.25rem;
     border-top: 1px solid var(--ep-border);
 }
+
+/* Fase 7 - Estilos complementares para Transações */
+.ep-badge-btn {
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.15s ease;
+}
+
+.ep-badge-btn:hover {
+    opacity: 0.85;
+}
+
+.ep-inline-filter-form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.ep-input-sm {
+    height: 34px;
+    padding: 0 0.75rem;
+    font-size: 0.8125rem;
+}
+
+.ep-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid #e2e8f0;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.ep-pagination-links {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.ep-checkbox-group {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+}
+
+.ep-checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #0f172a;
+    cursor: pointer;
+}

@@ -161,6 +161,44 @@ switch ($uri) {
         $controller->updateInvoiceStatus();
         break;
 
+    case 'transactions':
+        require_once __DIR__ . '/../app/controllers/TransactionController.php';
+        $controller = new TransactionController($baseUrl);
+        $controller->index();
+        break;
+
+    case 'transactions/create':
+        require_once __DIR__ . '/../app/controllers/TransactionController.php';
+        $controller = new TransactionController($baseUrl);
+        if ($method === 'POST') {
+            $controller->store();
+        } else {
+            $controller->create();
+        }
+        break;
+
+    case 'transactions/edit':
+        require_once __DIR__ . '/../app/controllers/TransactionController.php';
+        $controller = new TransactionController($baseUrl);
+        if ($method === 'POST') {
+            $controller->update();
+        } else {
+            $controller->edit();
+        }
+        break;
+
+    case 'transactions/toggle-status':
+        require_once __DIR__ . '/../app/controllers/TransactionController.php';
+        $controller = new TransactionController($baseUrl);
+        $controller->toggleStatus();
+        break;
+
+    case 'transactions/delete':
+        require_once __DIR__ . '/../app/controllers/TransactionController.php';
+        $controller = new TransactionController($baseUrl);
+        $controller->delete();
+        break;
+
     default:
         http_response_code(404);
         echo 'Página não encontrada';

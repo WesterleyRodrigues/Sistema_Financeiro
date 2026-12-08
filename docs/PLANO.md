@@ -76,9 +76,9 @@ Este plano segue a **organização sugerida da implementação** descrita no FSD
 ### Fase 7 – Módulo de Transações
 **Objetivo:** Inserir, listar, editar e excluir receitas e despesas, com suporte a recorrência.
 - **Checklist**
-  - [ ] CRUD de transações.
-  - [ ] Filtro por mês/ano, status e categoria.
-  - [ ] Campo `is_recurring` e lógica de geração automática mensal.
+  - [x] CRUD de transações.
+  - [x] Filtro por mês/ano, status e categoria.
+  - [x] Campo `is_recurring` e lógica de geração automática mensal.
 - **Critério de Pronto**: Operações de transação funcionam e impactam corretamente o saldo do dashboard.
 
 ---
