@@ -1,394 +1,232 @@
 <?php
 // app/models/CreditCardInvoice.php
-// Modelo responsável pelo cálculo, geração automática e gestão de faturas de cartão de crédito.
+// Model responsável pela geração automática, cálculo de ciclo e gestão de faturas de cartão de crédito.
 
 require_once __DIR__ . '/Database.php';
 require_once __DIR__ . '/CreditCard.php';
 
 class CreditCardInvoice
 {
-    public const STATUS_OPEN = 'open';
-    public const STATUS_CLOSED = 'closed';
-    public const STATUS_PAID = 'paid';
-
     /**
-     * Calcula o mês de referência (YYYY-MM), a data de vencimento e o intervalo do ciclo
-     * para uma compra realizada em $purchaseDate (YYYY-MM-DD).
-     *
-     * Regra:
-     * - Compras feitas no dia de fechamento ou após entram no próximo fechamento.
-     * - Compras feitas antes do dia de fechamento entram no fechamento do mês da compra.
-     * - Se due_day >= closing_day, a fatura vence no mesmo mês do fechamento;
-     *   se due_day < closing_day, vence no mês seguinte ao fechamento.
-     *
-     * @return array{month_reference: string, due_date: string, cycle_start: string, cycle_end: string}
+     * Calcula o mês de referência (YYYY-MM) e a data de vencimento (YYYY-MM-DD)
+     * de uma compra no cartão de crédito com base em closing_day e due_day.
      */
-    public static function calculateInvoicePeriod(string $purchaseDate, int $closingDay, int $dueDay): array
+    public static function calculateInvoiceMonthAndDueDate(string $purchaseDate, int $closingDay, int $dueDay): array
     {
-        $dt = new DateTimeImmutable($purchaseDate);
-        $year = (int) $dt->format('Y');
-        $month = (int) $dt->format('n');
-        $day = (int) $dt->format('j');
-
-        $daysInPurchaseMonth = (int) $dt->format('t');
-        $effectiveClosingDay = min(max(1, $closingDay), $daysInPurchaseMonth);
-
-        $closingBase = new DateTimeImmutable(sprintf('%04d-%02d-01', $year, $month));
-        if ($day >= $effectiveClosingDay) {
-            $closingBase = $closingBase->modify('+1 month');
+        $dt = DateTimeImmutable::createFromFormat('Y-m-d', $purchaseDate);
+        if (!$dt) {
+            throw new InvalidArgumentException('Data da compra inválida.');
         }
 
-        $dueBase = ($dueDay < $closingDay)
-            ? $closingBase->modify('+1 month')
-            : $closingBase;
+        $purchaseDay = (int) $dt->format('d');
+        $closingMonth = $dt->modify('first day of this month');
 
-        $monthReference = $dueBase->format('Y-m');
-        $range = self::getCycleDateRangeForMonth($monthReference, $closingDay, $dueDay);
+        // Compras no dia do fechamento ou após entram na fatura do mês seguinte
+        if ($purchaseDay >= $closingDay) {
+            $closingMonth = $closingMonth->modify('+1 month');
+        }
 
-        return [
-            'month_reference' => $monthReference,
-            'due_date' => $range['due_date'],
-            'cycle_start' => $range['cycle_start'],
-            'cycle_end' => $range['cycle_end'],
-        ];
-    }
+        // Se o vencimento é menor que o fechamento, o vencimento ocorre no mês seguinte ao fechamento
+        $dueMonth = $dueDay < $closingDay
+            ? $closingMonth->modify('+1 month')
+            : $closingMonth;
 
-    /**
-     * Retorna o intervalo de datas de compras [cycle_start, cycle_end] e a due_date
-     * correspondentes a um month_reference (YYYY-MM).
-     *
-     * @return array{cycle_start: string, cycle_end: string, due_date: string}
-     */
-    public static function getCycleDateRangeForMonth(string $monthReference, int $closingDay, int $dueDay): array
-    {
-        $dueBase = new DateTimeImmutable($monthReference . '-01');
-        $daysInDueMonth = (int) $dueBase->format('t');
-        $effectiveDueDay = min(max(1, $dueDay), $daysInDueMonth);
-        $dueDate = $dueBase->format('Y-m-') . sprintf('%02d', $effectiveDueDay);
-
-        $closingBase = ($dueDay < $closingDay)
-            ? $dueBase->modify('-1 month')
-            : $dueBase;
-
-        $daysInClosingMonth = (int) $closingBase->format('t');
-        $effectiveClosingDay = min(max(1, $closingDay), $daysInClosingMonth);
-        $closingDate = new DateTimeImmutable($closingBase->format('Y-m-') . sprintf('%02d', $effectiveClosingDay));
-
-        // O último dia de compras da fatura é a véspera do fechamento.
-        $cycleEnd = $closingDate->modify('-1 day')->format('Y-m-d');
-
-        $prevClosingBase = $closingBase->modify('-1 month');
-        $daysInPrevClosingMonth = (int) $prevClosingBase->format('t');
-        $effectivePrevClosingDay = min(max(1, $closingDay), $daysInPrevClosingMonth);
-        $cycleStart = $prevClosingBase->format('Y-m-') . sprintf('%02d', $effectivePrevClosingDay);
+        $daysInDueMonth = (int) $dueMonth->format('t');
+        $effectiveDueDay = min($dueDay, $daysInDueMonth);
+        $dueDate = $dueMonth->format('Y-m') . '-' . str_pad((string) $effectiveDueDay, 2, '0', STR_PAD_LEFT);
 
         return [
-            'cycle_start' => $cycleStart,
-            'cycle_end' => $cycleEnd,
+            'month_reference' => $dueMonth->format('Y-m'),
             'due_date' => $dueDate,
         ];
     }
 
     /**
-     * Garante que exista um registro em credit_card_invoices para a compra informada.
-     *
-     * @return array<string, mixed>|null
+     * Calcula o intervalo de datas de compra [startDate, endDate] pertencente a uma fatura.
      */
-    public static function ensureInvoiceForTransaction(int $userId, int $creditCardId, string $purchaseDate): ?array
+    public static function getCycleDateRange(string $monthReference, int $closingDay, int $dueDay): array
     {
-        $card = CreditCard::findByIdForUser($creditCardId, $userId);
-        if ($card === null) {
-            return null;
+        $dueMonth = DateTimeImmutable::createFromFormat('Y-m-d', $monthReference . '-01');
+        if (!$dueMonth) {
+            throw new InvalidArgumentException('Mês de referência inválido.');
         }
 
-        $period = self::calculateInvoicePeriod(
+        $closingMonth = $dueDay < $closingDay
+            ? $dueMonth->modify('-1 month')
+            : $dueMonth;
+
+        $prevClosingMonth = $closingMonth->modify('-1 month');
+
+        $daysInPrev = (int) $prevClosingMonth->format('t');
+        $effectivePrevClosingDay = min($closingDay, $daysInPrev);
+        $startDate = $prevClosingMonth->format('Y-m') . '-' . str_pad((string) $effectivePrevClosingDay, 2, '0', STR_PAD_LEFT);
+
+        $daysInCurr = (int) $closingMonth->format('t');
+        $effectiveCurrClosingDay = min($closingDay, $daysInCurr);
+        $endDateDt = DateTimeImmutable::createFromFormat(
+            'Y-m-d',
+            $closingMonth->format('Y-m') . '-' . str_pad((string) $effectiveCurrClosingDay, 2, '0', STR_PAD_LEFT)
+        )->modify('-1 day');
+
+        return [
+            'start_date' => $startDate,
+            'end_date' => $endDateDt->format('Y-m-d'),
+        ];
+    }
+
+    /**
+     * Localiza ou cria automaticamente a fatura correspondente à data da compra.
+     */
+    public static function findOrCreateForPurchase(int $userId, int $creditCardId, string $purchaseDate): array
+    {
+        $card = CreditCard::findByIdForUser($creditCardId, $userId);
+        if (!$card) {
+            throw new RuntimeException('Cartão de crédito não encontrado para o usuário.');
+        }
+
+        $calc = self::calculateInvoiceMonthAndDueDate(
             $purchaseDate,
             (int) $card['closing_day'],
             (int) $card['due_day']
         );
 
         $pdo = Database::getConnection();
-
-        $stmtFind = $pdo->prepare(
-            'SELECT id, credit_card_id, user_id, month_reference, due_date, status
-             FROM credit_card_invoices
-             WHERE credit_card_id = :credit_card_id
-               AND user_id = :user_id
-               AND month_reference = :month_reference
-             LIMIT 1'
-        );
-        $stmtFind->execute([
-            ':credit_card_id' => $creditCardId,
-            ':user_id' => $userId,
-            ':month_reference' => $period['month_reference'],
-        ]);
-
-        $existing = $stmtFind->fetch();
-        if ($existing !== false) {
-            return $existing;
-        }
-
-        $stmtInsert = $pdo->prepare(
-            'INSERT INTO credit_card_invoices (credit_card_id, user_id, month_reference, due_date, status, created_by)
-             VALUES (:credit_card_id, :user_id, :month_reference, :due_date, :status, :created_by)'
-        );
-        $stmtInsert->execute([
-            ':credit_card_id' => $creditCardId,
-            ':user_id' => $userId,
-            ':month_reference' => $period['month_reference'],
-            ':due_date' => $period['due_date'],
-            ':status' => self::STATUS_OPEN,
-            ':created_by' => $userId,
-        ]);
-
-        return [
-            'id' => (int) $pdo->lastInsertId(),
-            'credit_card_id' => $creditCardId,
-            'user_id' => $userId,
-            'month_reference' => $period['month_reference'],
-            'due_date' => $period['due_date'],
-            'status' => self::STATUS_OPEN,
-        ];
-    }
-
-    /**
-     * Sincroniza faturas para todas as transações já existentes de um cartão do usuário.
-     */
-    public static function syncInvoicesForCard(int $userId, int $creditCardId): void
-    {
-        $pdo = Database::getConnection();
-
-        $stmt = $pdo->prepare(
-            'SELECT DISTINCT date
-             FROM transactions
-             WHERE user_id = :user_id
-               AND credit_card_id = :credit_card_id'
-        );
-        $stmt->execute([
-            ':user_id' => $userId,
-            ':credit_card_id' => $creditCardId,
-        ]);
-
-        $dates = $stmt->fetchAll(PDO::FETCH_COLUMN);
-        foreach ($dates as $date) {
-            if (is_string($date) && $date !== '') {
-                self::ensureInvoiceForTransaction($userId, $creditCardId, $date);
-            }
-        }
-    }
-
-    /**
-     * Lista todas as faturas registradas para um cartão do usuário, com totais calculados.
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    public static function findInvoicesByCardForUser(int $userId, int $creditCardId): array
-    {
-        $card = CreditCard::findByIdForUser($creditCardId, $userId);
-        if ($card === null) {
-            return [];
-        }
-
-        $pdo = Database::getConnection();
         $stmt = $pdo->prepare(
             'SELECT id, credit_card_id, user_id, month_reference, due_date, status, created_at, updated_at
              FROM credit_card_invoices
-             WHERE credit_card_id = :credit_card_id
-               AND user_id = :user_id
-             ORDER BY month_reference DESC'
+             WHERE credit_card_id = :card_id AND month_reference = :month_ref AND user_id = :user_id
+             LIMIT 1'
         );
         $stmt->execute([
-            ':credit_card_id' => $creditCardId,
-            ':user_id' => $userId,
+            'card_id' => $creditCardId,
+            'month_ref' => $calc['month_reference'],
+            'user_id' => $userId,
+        ]);
+        $existing = $stmt->fetch();
+        if ($existing) {
+            return $existing;
+        }
+
+        $insert = $pdo->prepare(
+            'INSERT INTO credit_card_invoices (credit_card_id, user_id, month_reference, due_date, status, created_at, created_by)
+             VALUES (:card_id, :user_id, :month_ref, :due_date, :status, NOW(), :created_by)'
+        );
+        $insert->execute([
+            'card_id' => $creditCardId,
+            'user_id' => $userId,
+            'month_ref' => $calc['month_reference'],
+            'due_date' => $calc['due_date'],
+            'status' => 'open',
+            'created_by' => $userId,
         ]);
 
-        $invoices = $stmt->fetchAll();
-        $stmtSum = $pdo->prepare(
-            'SELECT COUNT(*) AS items_count, COALESCE(SUM(amount), 0) AS total_amount
-             FROM transactions
-             WHERE user_id = :user_id
-               AND credit_card_id = :credit_card_id
-               AND date BETWEEN :cycle_start AND :cycle_end'
+        $newId = (int) $pdo->lastInsertId();
+        return self::findByIdForUser($newId, $userId);
+    }
+
+    public static function findByIdForUser(int $invoiceId, int $userId): ?array
+    {
+        $pdo = Database::getConnection();
+        $stmt = $pdo->prepare(
+            'SELECT i.*, c.name AS card_name, c.limit_amount, c.closing_day, c.due_day
+             FROM credit_card_invoices i
+             INNER JOIN credit_cards c ON c.id = i.credit_card_id
+             WHERE i.id = :id AND i.user_id = :user_id
+             LIMIT 1'
         );
+        $stmt->execute([
+            'id' => $invoiceId,
+            'user_id' => $userId,
+        ]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
+    public static function findAllByUser(int $userId, ?int $creditCardId = null, ?string $monthReference = null): array
+    {
+        $pdo = Database::getConnection();
+        $sql = 'SELECT i.*, c.name AS card_name, c.limit_amount, c.closing_day, c.due_day
+                FROM credit_card_invoices i
+                INNER JOIN credit_cards c ON c.id = i.credit_card_id
+                WHERE i.user_id = :user_id';
+        $params = ['user_id' => $userId];
+
+        if ($creditCardId !== null && $creditCardId > 0) {
+            $sql .= ' AND i.credit_card_id = :card_id';
+            $params['card_id'] = $creditCardId;
+        }
+
+        if ($monthReference !== null && preg_match('/^\d{4}-\d{2}$/', $monthReference)) {
+            $sql .= ' AND i.month_reference = :month_ref';
+            $params['month_ref'] = $monthReference;
+        }
+
+        $sql .= ' ORDER BY i.due_date DESC, c.name ASC';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+        $invoices = $stmt->fetchAll();
 
         foreach ($invoices as &$invoice) {
-            $range = self::getCycleDateRangeForMonth(
-                (string) $invoice['month_reference'],
-                (int) $card['closing_day'],
-                (int) $card['due_day']
-            );
-
-            $stmtSum->execute([
-                ':user_id' => $userId,
-                ':credit_card_id' => $creditCardId,
-                ':cycle_start' => $range['cycle_start'],
-                ':cycle_end' => $range['cycle_end'],
-            ]);
-            $summary = $stmtSum->fetch() ?: [];
-
-            $invoice['cycle_start'] = $range['cycle_start'];
-            $invoice['cycle_end'] = $range['cycle_end'];
-            $invoice['items_count'] = (int) ($summary['items_count'] ?? 0);
-            $invoice['total_amount'] = (float) ($summary['total_amount'] ?? 0);
+            $transactions = self::getTransactionsForInvoice($invoice);
+            $total = 0.0;
+            foreach ($transactions as $tx) {
+                $total += (float) $tx['amount'];
+            }
+            $invoice['total_amount'] = $total;
+            $invoice['transactions_count'] = count($transactions);
         }
         unset($invoice);
 
         return $invoices;
     }
 
-    /**
-     * Retorna os detalhes completos de uma fatura (cartão, período, status e transações alocadas).
-     *
-     * @return array<string, mixed>|null
-     */
-    public static function findOrBuildInvoiceDetail(int $userId, int $creditCardId, string $monthReference): ?array
+    public static function getTransactionsForInvoice(array $invoice): array
     {
-        $card = CreditCard::findByIdForUser($creditCardId, $userId);
-        if ($card === null) {
-            return null;
-        }
-
-        $range = self::getCycleDateRangeForMonth(
-            $monthReference,
-            (int) $card['closing_day'],
-            (int) $card['due_day']
+        $range = self::getCycleDateRange(
+            (string) $invoice['month_reference'],
+            (int) $invoice['closing_day'],
+            (int) $invoice['due_day']
         );
 
         $pdo = Database::getConnection();
-
-        $stmtInvoice = $pdo->prepare(
-            'SELECT id, credit_card_id, user_id, month_reference, due_date, status
-             FROM credit_card_invoices
-             WHERE credit_card_id = :credit_card_id
-               AND user_id = :user_id
-               AND month_reference = :month_reference
-             LIMIT 1'
-        );
-        $stmtInvoice->execute([
-            ':credit_card_id' => $creditCardId,
-            ':user_id' => $userId,
-            ':month_reference' => $monthReference,
-        ]);
-        $invoiceRow = $stmtInvoice->fetch();
-
-        $stmtTx = $pdo->prepare(
-            'SELECT
-                t.id,
-                t.description,
-                t.amount,
-                t.date,
-                t.status,
-                t.is_recurring,
-                c.name AS category_name,
-                c.type AS category_type
+        $stmt = $pdo->prepare(
+            'SELECT t.id, t.description, t.amount, t.date, t.status, cat.name AS category_name
              FROM transactions t
-             INNER JOIN categories c
-                 ON c.id = t.category_id
-                AND c.user_id = t.user_id
+             LEFT JOIN categories cat ON cat.id = t.category_id
              WHERE t.user_id = :user_id
-               AND t.credit_card_id = :credit_card_id
-               AND t.date BETWEEN :cycle_start AND :cycle_end
+               AND t.credit_card_id = :card_id
+               AND t.date BETWEEN :start_date AND :end_date
              ORDER BY t.date DESC, t.id DESC'
         );
-        $stmtTx->execute([
-            ':user_id' => $userId,
-            ':credit_card_id' => $creditCardId,
-            ':cycle_start' => $range['cycle_start'],
-            ':cycle_end' => $range['cycle_end'],
+        $stmt->execute([
+            'user_id' => (int) $invoice['user_id'],
+            'card_id' => (int) $invoice['credit_card_id'],
+            'start_date' => $range['start_date'],
+            'end_date' => $range['end_date'],
         ]);
-        $transactions = $stmtTx->fetchAll();
-
-        $totalAmount = 0.0;
-        foreach ($transactions as $tx) {
-            $totalAmount += (float) $tx['amount'];
-        }
-
-        return [
-            'card' => $card,
-            'month_reference' => $monthReference,
-            'due_date' => $invoiceRow !== false ? (string) $invoiceRow['due_date'] : $range['due_date'],
-            'status' => $invoiceRow !== false ? (string) $invoiceRow['status'] : self::STATUS_OPEN,
-            'exists_in_db' => $invoiceRow !== false,
-            'cycle_start' => $range['cycle_start'],
-            'cycle_end' => $range['cycle_end'],
-            'total_amount' => $totalAmount,
-            'transactions' => $transactions,
-        ];
+        return $stmt->fetchAll();
     }
 
-    /**
-     * Atualiza o status de uma fatura (criando o registro caso ainda não exista).
-     */
-    public static function updateStatusForUser(
-        int $userId,
-        int $creditCardId,
-        string $monthReference,
-        string $status
-    ): bool {
-        $validStatuses = [self::STATUS_OPEN, self::STATUS_CLOSED, self::STATUS_PAID];
-        if (!in_array($status, $validStatuses, true)) {
+    public static function updateStatusForUser(int $invoiceId, int $userId, string $status): bool
+    {
+        if (!in_array($status, ['open', 'closed', 'paid'], true)) {
             return false;
         }
-
-        $card = CreditCard::findByIdForUser($creditCardId, $userId);
-        if ($card === null) {
-            return false;
-        }
-
-        $range = self::getCycleDateRangeForMonth(
-            $monthReference,
-            (int) $card['closing_day'],
-            (int) $card['due_day']
-        );
 
         $pdo = Database::getConnection();
-
-        $stmtCheck = $pdo->prepare(
-            'SELECT id
-             FROM credit_card_invoices
-             WHERE credit_card_id = :credit_card_id
-               AND user_id = :user_id
-               AND month_reference = :month_reference
-             LIMIT 1'
+        $stmt = $pdo->prepare(
+            'UPDATE credit_card_invoices
+             SET status = :status,
+                 updated_at = NOW(),
+                 updated_by = :updated_by
+             WHERE id = :id AND user_id = :user_id'
         );
-        $stmtCheck->execute([
-            ':credit_card_id' => $creditCardId,
-            ':user_id' => $userId,
-            ':month_reference' => $monthReference,
+        $stmt->execute([
+            'status' => $status,
+            'updated_by' => $userId,
+            'id' => $invoiceId,
+            'user_id' => $userId,
         ]);
-        $existing = $stmtCheck->fetch();
-
-        if ($existing !== false) {
-            $stmtUpdate = $pdo->prepare(
-                'UPDATE credit_card_invoices
-                 SET status = :status,
-                     updated_by = :updated_by
-                 WHERE id = :id
-                   AND user_id = :user_id'
-            );
-            $stmtUpdate->execute([
-                ':status' => $status,
-                ':updated_by' => $userId,
-                ':id' => (int) $existing['id'],
-                ':user_id' => $userId,
-            ]);
-
-            return true;
-        }
-
-        $stmtInsert = $pdo->prepare(
-            'INSERT INTO credit_card_invoices (credit_card_id, user_id, month_reference, due_date, status, created_by)
-             VALUES (:credit_card_id, :user_id, :month_reference, :due_date, :status, :created_by)'
-        );
-        $stmtInsert->execute([
-            ':credit_card_id' => $creditCardId,
-            ':user_id' => $userId,
-            ':month_reference' => $monthReference,
-            ':due_date' => $range['due_date'],
-            ':status' => $status,
-            ':created_by' => $userId,
-        ]);
-
-        return true;
+        return $stmt->rowCount() > 0;
     }
 }

@@ -5,6 +5,7 @@
 $basePrefix = ($baseUrl ?? '') === '' ? '' : rtrim($baseUrl, '/');
 $logoUrl = $basePrefix . '/assets/img/logo.svg';
 $dashboardUrl = $basePrefix . '/dashboard';
+$cardsUrl = $basePrefix . '/cards';
 $categoriesUrl = $basePrefix . '/categories';
 $logoutUrl = $basePrefix . '/logout';
 $currentNav = $activeNav ?? 'dashboard';
@@ -66,7 +67,7 @@ if ($initials === '') {
                 <span class="ep-nav-pill">Em breve</span>
             </span>
 
-            <span class="ep-nav-link is-disabled" aria-disabled="true" title="Disponível na Fase 6">
+            <a href="<?= Security::e($cardsUrl) ?>" class="ep-nav-link <?= $currentNav === 'cards' ? 'is-active' : '' ?>" <?= $currentNav === 'cards' ? 'aria-current="page"' : '' ?>>
                 <span class="ep-nav-link-inner">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <rect x="2" y="5" width="20" height="14" rx="2"></rect>
@@ -74,8 +75,7 @@ if ($initials === '') {
                     </svg>
                     <span>Cartões e Faturas</span>
                 </span>
-                <span class="ep-nav-pill">Em breve</span>
-            </span>
+            </a>
 
             <a href="<?= Security::e($categoriesUrl) ?>" class="ep-nav-link <?= $currentNav === 'categories' ? 'is-active' : '' ?>" <?= $currentNav === 'categories' ? 'aria-current="page"' : '' ?>>
                 <span class="ep-nav-link-inner">

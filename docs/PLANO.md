@@ -66,9 +66,9 @@ Este plano segue a **organização sugerida da implementação** descrita no FSD
 ### Fase 6 – Módulo de Cartões de Crédito & Faturas
 **Objetivo:** Registrar cartões e gerar faturas mensais automaticamente.
 - **Checklist**
-  - [ ] CRUD de cartões de crédito.
-  - [ ] Lógica de associação automática de transações ao mês da fatura conforme `closing_day` e `due_day`.
-  - [ ] Tela de visualização de faturas.
+  - [x] CRUD de cartões de crédito.
+  - [x] Lógica de associação automática de transações ao mês da fatura conforme `closing_day` e `due_day`.
+  - [x] Tela de visualização de faturas.
 - **Critério de Pronto**: Cartões podem ser cadastrados e compras são alocadas na fatura correta.
 
 ---

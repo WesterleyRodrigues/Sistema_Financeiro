@@ -1,8 +1,8 @@
 ## Status do Projeto
 
-- **Fase atual:** 5 – Módulo de Categorias (concluída)
+- **Fase atual:** 6 – Módulo de Cartões de Crédito & Faturas (concluída)
 - **Git:** repositório inicializado na branch `main`, `.gitignore` e `.gitattributes` configurados e sincronizados com `origin/main`.
-- **Próxima fase:** 6 – Módulo de Cartões de Crédito & Faturas.
+- **Próxima fase:** 7 – Módulo de Transações.
 
 ### Checklist da Etapa Git & GitHub
 - [x] Git verificado/inicializado (`main`)
@@ -21,7 +21,7 @@
 | 3 | Autenticação & Sessão | ✅ (4/4 itens no `docs/PLANO.md`) |
 | 4 | Dashboard | ✅ (4/4 itens no `docs/PLANO.md`) |
 | 5 | Módulo de Categorias | ✅ (2/2 itens no `docs/PLANO.md`) |
-| 6 | Cartões de Crédito & Faturas | ❌ |
+| 6 | Cartões de Crédito & Faturas | ✅ (3/3 itens no `docs/PLANO.md`) |
 | 7 | Transações | ❌ |
 | 8 | Logs, Segurança & Auditoria | ❌ |
 | 9 | Revisão Final & Produção | ❌ |
@@ -75,4 +75,16 @@
   - Teste CLI de validação (`test_phase5.php` com `zend.assertions=1`): validação de entrada, renderização das views, escape XSS, proteção CSRF, bloqueio visual de categoria em uso e sidebar compartilhada aprovados (`PHASE5_CLI_CHECKS_OK`).
   - Validação visual no navegador e testes de persistência no MySQL local ficam pendentes de conferência pelo usuário no ambiente XAMPP.
 
-**Última atualização:** 2026-12-02 21:26 (UTC-3)
+### Registro da Fase 6 – Módulo de Cartões de Crédito & Faturas
+- **Tarefas concluídas:**
+  - Criado `app/models/CreditCard.php` com CRUD completo isolado por `user_id` (`findAllByUser`, `findByIdForUser`, `existsNameForUser`, `create`, `update`, `hasLinkedRecords`, `deleteForUser`) e auditoria (`created_by`, `updated_by`).
+  - Criado `app/models/CreditCardInvoice.php` com cálculo automático de mês de referência e vencimento conforme `closing_day` e `due_day` (`calculateInvoiceMonthAndDueDate`, `getCycleDateRange`, `findOrCreateForPurchase`, `findAllByUser`, `findByIdForUser`, `getTransactionsForInvoice`, `updateStatusForUser`).
+  - Criado `app/controllers/CreditCardController.php` com rotas protegidas por `Security::requireAuth`, CSRF token, validação estrita de entrada e gestão de faturas.
+  - Criadas as views `app/views/cards/index.php`, `app/views/cards/form.php` e `app/views/cards/invoices.php` seguindo o design system *Executive Precision*.
+  - Atualizado `app/views/partials/sidebar.php` para ativar o link `Cartões e Faturas` (`/cards`) e `public/index.php` com as rotas `/cards`, `/cards/create`, `/cards/edit`, `/cards/delete`, `/cards/invoices` e `/cards/invoices/status`.
+- **Testes executados:**
+  - Verificação de sintaxe (`C:\xampp\php\php.exe -l`) em todos os 8 arquivos PHP criados/alterados: sem erros.
+  - Teste CLI unitário (`test_phase6.php` com `zend.assertions=1`): cálculo de fatura antes/no fechamento, virada de ano, fevereiro com dia 31, intervalo de ciclo e formatação monetária aprovados (`PHASE6_CLI_CHECKS_OK`).
+  - Validação visual no navegador e persistência no MySQL local ficam pendentes de conferência pelo usuário no ambiente XAMPP.
+
+**Última atualização:** 2026-12-08 20:28 (UTC-3)

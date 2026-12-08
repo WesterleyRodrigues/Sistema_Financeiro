@@ -117,6 +117,50 @@ switch ($uri) {
         $controller->seedDefaults();
         break;
 
+    case 'cards':
+        require_once __DIR__ . '/../app/controllers/CreditCardController.php';
+        $controller = new CreditCardController($baseUrl);
+        $controller->index();
+        break;
+
+    case 'cards/create':
+        require_once __DIR__ . '/../app/controllers/CreditCardController.php';
+        $controller = new CreditCardController($baseUrl);
+        if ($method === 'POST') {
+            $controller->store();
+        } else {
+            $controller->create();
+        }
+        break;
+
+    case 'cards/edit':
+        require_once __DIR__ . '/../app/controllers/CreditCardController.php';
+        $controller = new CreditCardController($baseUrl);
+        if ($method === 'POST') {
+            $controller->update();
+        } else {
+            $controller->edit();
+        }
+        break;
+
+    case 'cards/delete':
+        require_once __DIR__ . '/../app/controllers/CreditCardController.php';
+        $controller = new CreditCardController($baseUrl);
+        $controller->delete();
+        break;
+
+    case 'cards/invoices':
+        require_once __DIR__ . '/../app/controllers/CreditCardController.php';
+        $controller = new CreditCardController($baseUrl);
+        $controller->invoices();
+        break;
+
+    case 'cards/invoices/status':
+        require_once __DIR__ . '/../app/controllers/CreditCardController.php';
+        $controller = new CreditCardController($baseUrl);
+        $controller->updateInvoiceStatus();
+        break;
+
     default:
         http_response_code(404);
         echo 'Página não encontrada';
