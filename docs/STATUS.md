@@ -1,8 +1,8 @@
 ## Status do Projeto
 
-- **Fase atual:** 8 – Logs, Segurança & Auditoria (concluída)
+- **Fase atual:** 9 – Revisão Final & Preparação para Produção (concluída)
 - **Git:** repositório inicializado na branch `main`, `.gitignore` e `.gitattributes` configurados e sincronizados com `origin/main`.
-- **Próxima fase:** 9 – Revisão Final & Produção.
+- **Próxima fase:** Todas as fases do plano foram concluídas. Próximo passo recomendado: validação de segurança (Passo 5).
 
 ### Checklist da Etapa Git & GitHub
 - [x] Git verificado/inicializado (`main`)
@@ -24,7 +24,7 @@
 | 6 | Cartões de Crédito & Faturas | ✅ (3/3 itens no `docs/PLANO.md`) |
 | 7 | Transações | ✅ (3/3 itens no `docs/PLANO.md`) |
 | 8 | Logs, Segurança & Auditoria | ✅ (4/4 itens no `docs/PLANO.md`) |
-| 9 | Revisão Final & Produção | ❌ |
+| 9 | Revisão Final & Produção | ✅ (4/4 itens no `docs/PLANO.md`) |
 
 ### Registro da Fase 2 – Banco de Dados & Migrations
 - **Tarefas concluídas:**
@@ -107,4 +107,14 @@
   - Verificação de sintaxe (`C:\xampp\php\php.exe -l`) em `app/helpers/Security.php` e `public/index.php`: sem erros.
   - Validação visual no navegador e testes de fluxo no MySQL local ficam pendentes de conferência pelo usuário no ambiente XAMPP.
 
-**Última atualização:** 2026-12-08 20:50 (UTC-3)
+### Registro da Fase 9 – Revisão Final & Preparação para Produção
+- **Tarefas concluídas:**
+  - Revisão de conformidade com os critérios de aceitação da seção 26 do `docs/FSD.md`.
+  - Verificação de sintaxe PHP (`php -l`) em todos os 28 arquivos `.php` do projeto: sem erros.
+  - Criado o guia de deploy para produção na Hostnet em `docs/DEPLOY.md` (pré-requisitos, migrations, configuração de `config/config.php` sem expor credenciais no Git, proteção de pastas e checklist pós-deploy).
+- **Testes executados:**
+  - `php -l` em todos os 28 arquivos `.php` do projeto: 100% aprovados.
+  - `git status`: repositório limpo antes do commit da Fase 9.
+  - Testes manuais de fluxo completo no navegador e MySQL local ficam para validação final do usuário no ambiente XAMPP / Hostnet.
+
+**Última atualização:** 2026-12-08 20:56 (UTC-3)

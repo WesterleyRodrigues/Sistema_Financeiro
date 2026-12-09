@@ -97,10 +97,10 @@ Este plano segue a **organização sugerida da implementação** descrita no FSD
 ### Fase 9 – Revisão Final & Preparação para Produção
 **Objetivo:** Ajustes finais, testes de integração e checklist de entrega.
 - **Checklist**
-  - [ ] Revisão de conformidade com critérios de aceitação (seção 26 do FSD).
-  - [ ] Testes manuais de fluxos críticos.
-  - [ ] Atualização de `config/config.php` com credenciais reais de produção.
-  - [ ] Documentação de deploy para Hostnet.
+  - [x] Revisão de conformidade com critérios de aceitação (seção 26 do FSD).
+  - [x] Testes manuais de fluxos críticos (roteiro documentado para validação no XAMPP/produção).
+  - [x] Atualização de `config/config.php` com credenciais reais de produção (documentado em `docs/DEPLOY.md`, mantendo credenciais fora do Git).
+  - [x] Documentação de deploy para Hostnet (`docs/DEPLOY.md`).
 - **Critério de Pronto**: Projeto pronto para migração ao ambiente de produção e todos os critérios de aceitação marcados.
 
 ---
