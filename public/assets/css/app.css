@@ -476,11 +476,11 @@ body {
 .ep-topbar {
     position: sticky;
     top: 0;
-    height: 64px;
+    min-height: 64px;
     background-color: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--ep-border);
-    padding: 0 2rem;
+    padding: 0.75rem 2rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -810,7 +810,7 @@ body {
 }
 
 /* Responsividade */
-@media (max-width: 767px) {
+@media (max-width: 1024px) {
     .ep-sidebar {
         transform: translateX(-100%);
     }
@@ -836,7 +836,7 @@ body {
     }
 
     .ep-topbar {
-        padding: 0 1rem;
+        padding: 0.75rem 1rem;
     }
 
     .ep-content {
@@ -991,4 +991,19 @@ body {
     font-weight: 500;
     color: #0f172a;
     cursor: pointer;
+}
+
+/* Garantia de responsividade para tabelas e shell */
+.ep-app-shell {
+    overflow-x: hidden;
+}
+
+.ep-main-wrapper {
+    max-width: 100%;
+}
+
+.ep-table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
