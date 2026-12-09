@@ -34,7 +34,7 @@ class CreditCardController
             }
             unset($card);
         } catch (Throwable $e) {
-            Security::logError('Erro ao listar cartões de crédito: ' . $e->getMessage());
+            Security::logError('Erro ao listar cartões de crédito', $e);
             $error = 'Não foi possível carregar os cartões de crédito no momento.';
         }
 
@@ -66,6 +66,10 @@ class CreditCardController
     public function store(): void
     {
         Security::requireAuth($this->baseUrl . '/login');
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            $this->redirect('/cards');
+        }
+
         $user = Security::currentUser();
         $userId = (int) $user['id'];
 
@@ -91,7 +95,7 @@ class CreditCardController
             CreditCard::create($userId, $input);
             $_SESSION['flash_success'] = 'Cartão de crédito cadastrado com sucesso.';
         } catch (Throwable $e) {
-            Security::logError('Erro ao criar cartão de crédito: ' . $e->getMessage());
+            Security::logError('Erro ao criar cartão de crédito', $e);
             $_SESSION['flash_error'] = 'Não foi possível cadastrar o cartão. Tente novamente.';
         }
 
@@ -122,6 +126,10 @@ class CreditCardController
     public function update(): void
     {
         Security::requireAuth($this->baseUrl . '/login');
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            $this->redirect('/cards');
+        }
+
         $user = Security::currentUser();
         $userId = (int) $user['id'];
 
@@ -131,10 +139,10 @@ class CreditCardController
             $this->redirect('/cards');
         }
 
-        $id = (int) ($_POST['id'] ?? 0);
-        $existing = $id > 0 ? CreditCard::findByIdForUser($id, $userId) : null;
+        $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+        $existing = ($id !== false && $id > 0) ? CreditCard::findByIdForUser($id, $userId) : null;
         if (!$existing) {
-            Security::logSecurity('Tentativa de atualizar cartão inexistente ou de terceiros.', ['user_id' => $userId, 'card_id' => $id]);
+            Security::logSecurity('Tentativa de atualizar cartão inexistente ou de terceiros.', ['user_id' => $userId, 'card_id' => $id ?: 0]);
             $_SESSION['flash_error'] = 'Cartão de crédito não encontrado.';
             $this->redirect('/cards');
         }
@@ -155,7 +163,7 @@ class CreditCardController
             CreditCard::update($id, $userId, $input);
             $_SESSION['flash_success'] = 'Cartão de crédito atualizado com sucesso.';
         } catch (Throwable $e) {
-            Security::logError('Erro ao atualizar cartão de crédito: ' . $e->getMessage());
+            Security::logError('Erro ao atualizar cartão de crédito', $e);
             $_SESSION['flash_error'] = 'Não foi possível atualizar o cartão. Tente novamente.';
         }
 
@@ -174,9 +182,10 @@ class CreditCardController
             $this->redirect('/cards');
         }
 
-        $id = (int) ($_POST['id'] ?? 0);
-        $existing = $id > 0 ? CreditCard::findByIdForUser($id, $userId) : null;
+        $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+        $existing = ($id !== false && $id > 0) ? CreditCard::findByIdForUser($id, $userId) : null;
         if (!$existing) {
+            Security::logSecurity('Tentativa de excluir cartão inexistente ou de terceiros.', ['user_id' => $userId, 'card_id' => $id ?: 0]);
             $_SESSION['flash_error'] = 'Cartão de crédito não encontrado.';
             $this->redirect('/cards');
         }
@@ -190,7 +199,7 @@ class CreditCardController
             CreditCard::deleteForUser($id, $userId);
             $_SESSION['flash_success'] = 'Cartão de crédito excluído com sucesso.';
         } catch (Throwable $e) {
-            Security::logError('Erro ao excluir cartão de crédito: ' . $e->getMessage());
+            Security::logError('Erro ao excluir cartão de crédito', $e);
             $_SESSION['flash_error'] = 'Não foi possível excluir o cartão.';
         }
 
@@ -237,7 +246,7 @@ class CreditCardController
                 $selectedInvoice['total_amount'] = $totalSelected;
             }
         } catch (Throwable $e) {
-            Security::logError('Erro ao carregar faturas: ' . $e->getMessage());
+            Security::logError('Erro ao carregar faturas', $e);
             $error = 'Não foi possível carregar as faturas no momento.';
         }
 
@@ -258,11 +267,12 @@ class CreditCardController
             $this->redirect('/cards/invoices');
         }
 
-        $invoiceId = (int) ($_POST['invoice_id'] ?? 0);
+        $invoiceId = filter_var($_POST['invoice_id'] ?? null, FILTER_VALIDATE_INT);
         $status = trim((string) ($_POST['status'] ?? ''));
 
-        $invoice = $invoiceId > 0 ? CreditCardInvoice::findByIdForUser($invoiceId, $userId) : null;
+        $invoice = ($invoiceId !== false && $invoiceId > 0) ? CreditCardInvoice::findByIdForUser($invoiceId, $userId) : null;
         if (!$invoice) {
+            Security::logSecurity('Tentativa de atualizar fatura inexistente ou de terceiros.', ['user_id' => $userId, 'invoice_id' => $invoiceId ?: 0]);
             $_SESSION['flash_error'] = 'Fatura não encontrada.';
             $this->redirect('/cards/invoices');
         }
@@ -276,7 +286,7 @@ class CreditCardController
             CreditCardInvoice::updateStatusForUser($invoiceId, $userId, $status);
             $_SESSION['flash_success'] = 'Status da fatura atualizado com sucesso.';
         } catch (Throwable $e) {
-            Security::logError('Erro ao atualizar status da fatura: ' . $e->getMessage());
+            Security::logError('Erro ao atualizar status da fatura', $e);
             $_SESSION['flash_error'] = 'Não foi possível atualizar o status da fatura.';
         }
 
@@ -290,12 +300,12 @@ class CreditCardController
 
     private function sanitizeCardInput(array $post): array
     {
-        $limitRaw = str_replace(['R$', ' ', '.'], '', (string) ($post['limit_amount'] ?? ''));
-        $limitRaw = str_replace(',', '.', $limitRaw);
+        $rawLimit = trim((string) ($post['limit_amount'] ?? ''));
+        $parsedLimit = Security::parseMoneyAmount($rawLimit);
 
         return [
             'name' => trim((string) ($post['name'] ?? '')),
-            'limit_amount' => $limitRaw,
+            'limit_amount' => $parsedLimit !== null ? number_format($parsedLimit, 2, '.', '') : $rawLimit,
             'closing_day' => trim((string) ($post['closing_day'] ?? '')),
             'due_day' => trim((string) ($post['due_day'] ?? '')),
         ];
@@ -311,8 +321,8 @@ class CreditCardController
             $errors[] = 'Já existe um cartão cadastrado com este nome.';
         }
 
-        if (!is_numeric($input['limit_amount']) || (float) $input['limit_amount'] <= 0) {
-            $errors[] = 'Informe um limite válido maior que zero.';
+        if (Security::parseMoneyAmount((string) $input['limit_amount']) === null) {
+            $errors[] = 'Informe um limite válido entre R$ 0,01 e R$ 99.999.999,99.';
         }
 
         $closingDay = filter_var($input['closing_day'], FILTER_VALIDATE_INT, [

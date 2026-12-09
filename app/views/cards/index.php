@@ -101,7 +101,7 @@ $invoicesUrl = $basePrefix . '/cards/invoices';
                                                     <?php if (!empty($card['has_links'])): ?>
                                                         <button type="button" class="ep-btn ep-btn-secondary ep-btn-sm" disabled title="Possui faturas ou transações vinculadas">Excluir</button>
                                                     <?php else: ?>
-                                                        <form method="POST" action="<?= Security::e($deleteUrl) ?>" class="ep-inline-form" onsubmit="return confirm('Deseja realmente excluir este cartão?');">
+                                                        <form method="POST" action="<?= Security::e($deleteUrl) ?>" class="ep-inline-form" data-confirm="Deseja realmente excluir este cartão?">
                                                             <?= Security::csrfField() ?>
                                                             <input type="hidden" name="id" value="<?= (int) $card['id'] ?>">
                                                             <button type="submit" class="ep-btn ep-btn-danger ep-btn-sm">Excluir</button>

@@ -46,9 +46,9 @@ O arquivo `config/config.php` **não é versionado** no Git. Em produção:
 
 ## 4. Publicação dos Arquivos e Proteção de Pastas
 
-1. Envie os arquivos do projeto para o servidor (via Git, SFTP ou FTP), **exceto** arquivos locais de desenvolvimento.
+1. Envie os arquivos do projeto para o servidor (via Git, SFTP ou FTP), **exceto** arquivos locais de desenvolvimento e **sem expor o diretório `.git/`** em área pública.
 2. Configure o domínio/subdomínio para apontar o **DocumentRoot** para a pasta `public/`.
-3. Caso o provedor não permita alterar o DocumentRoot diretamente para `public/`, mantenha o `.htaccess` na raiz bloqueando acesso direto a `app/`, `config/`, `database/`, `logs/` e `scripts/`.
+3. Caso o provedor não permita alterar o DocumentRoot diretamente para `public/`, mantenha o `.htaccess` na raiz bloqueando acesso direto a `.git/`, `app/`, `config/`, `database/`, `docs/`, `logs/` e `scripts/`.
 4. Garanta que a pasta `logs/` possua permissão de escrita para o usuário do servidor web (ex.: `0755` ou `0775`), para gravação de `logs/error.log` e `logs/security.log`.
 
 ---

@@ -117,7 +117,7 @@ $totalItems = (int) ($pagination['total'] ?? 0);
                         <form method="GET" action="<?= Security::e($transactionsUrl) ?>" class="ep-inline-filter-form">
                             <input type="hidden" name="month" value="<?= Security::e($yearMonth) ?>">
                             <input type="hidden" name="status" value="<?= Security::e($status) ?>">
-                            <select name="category_id" class="ep-input ep-input-sm" aria-label="Filtrar por categoria" onchange="this.form.submit()">
+                            <select name="category_id" class="ep-input ep-input-sm" aria-label="Filtrar por categoria" data-auto-submit="true">
                                 <option value="0">Todas as categorias</option>
                                 <?php foreach ($categories as $cat): ?>
                                     <option value="<?= (int) $cat['id'] ?>" <?= $categoryId === (int) $cat['id'] ? 'selected' : '' ?>>
@@ -185,7 +185,7 @@ $totalItems = (int) ($pagination['total'] ?? 0);
                                             <td class="ep-text-right">
                                                 <div class="ep-table-actions">
                                                     <a href="<?= Security::e($editBaseUrl . (int) $item['id']) ?>" class="ep-btn ep-btn-secondary ep-btn-sm">Editar</a>
-                                                    <form method="POST" action="<?= Security::e($deleteUrl) ?>" class="ep-inline-form" onsubmit="return confirm('Deseja excluir permanentemente esta transação?');">
+                                                    <form method="POST" action="<?= Security::e($deleteUrl) ?>" class="ep-inline-form" data-confirm="Deseja excluir permanentemente esta transação?">
                                                         <?= Security::csrfField() ?>
                                                         <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
                                                         <input type="hidden" name="month" value="<?= Security::e($yearMonth) ?>">

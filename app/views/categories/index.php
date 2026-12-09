@@ -156,7 +156,7 @@ $expenseCount = (int) ($counts['expense'] ?? 0);
                                                             method="POST"
                                                             action="<?= Security::e($deleteUrl) ?>"
                                                             class="ep-inline-form"
-                                                            onsubmit="return confirm('Tem certeza que deseja excluir a categoria \'<?= Security::e((string) $cat['name']) ?>\'? Esta ação não pode ser desfeita.');"
+                                                            data-confirm="Tem certeza que deseja excluir a categoria '<?= Security::e((string) $cat['name']) ?>'? Esta ação não pode ser desfeita."
                                                         >
                                                             <?= Security::csrfField() ?>
                                                             <input type="hidden" name="id" value="<?= Security::e((string) $catId) ?>">

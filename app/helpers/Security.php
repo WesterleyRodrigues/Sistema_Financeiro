@@ -100,6 +100,7 @@ class Security
             self::logSecurity('session_expired', ['user_id' => $_SESSION['user_id'] ?? null]);
             self::destroySession();
             session_start();
+            session_regenerate_id(true);
             self::setFlash('error', 'Sua sessão expirou por inatividade. Faça login novamente.');
             return;
         }
@@ -220,7 +221,39 @@ class Security
     }
 
     /**
-     * Envia cabeçalhos HTTP de segurança básicos.
+     * Normaliza e valida um valor monetário positivo compatível com DECIMAL(10,2).
+     */
+    public static function parseMoneyAmount(string $raw): ?float
+    {
+        $clean = trim(str_replace(['R$', 'r$', ' ', "\xc2\xa0"], '', $raw));
+        if ($clean === '' || str_starts_with($clean, '-')) {
+            return null;
+        }
+
+        if (str_contains($clean, ',')) {
+            $clean = str_replace('.', '', $clean);
+            if (substr_count($clean, ',') !== 1) {
+                return null;
+            }
+            $clean = str_replace(',', '.', $clean);
+        } elseif (preg_match('/^\d{1,3}(\.\d{3})+$/', $clean)) {
+            $clean = str_replace('.', '', $clean);
+        }
+
+        if (!preg_match('/^\d{1,8}(\.\d{1,2})?$/', $clean)) {
+            return null;
+        }
+
+        $value = (float) $clean;
+        if ($value <= 0 || $value > 99999999.99) {
+            return null;
+        }
+
+        return $value;
+    }
+
+    /**
+     * Envia cabeçalhos HTTP de segurança e controle de cache para páginas dinâmicas.
      */
     public static function sendSecurityHeaders(): void
     {
@@ -232,6 +265,18 @@ class Security
         header('X-Content-Type-Options: nosniff');
         header('Referrer-Policy: strict-origin-when-cross-origin');
         header('Permissions-Policy: geolocation=(), microphone=(), camera=()');
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+        header(
+            "Content-Security-Policy: default-src 'self'; "
+            . "script-src 'self'; "
+            . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            . "font-src 'self' https://fonts.gstatic.com; "
+            . "img-src 'self' data:; "
+            . "form-action 'self'; "
+            . "frame-ancestors 'none'; "
+            . "base-uri 'self'"
+        );
     }
 
     /**

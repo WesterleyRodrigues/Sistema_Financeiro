@@ -13,12 +13,15 @@ Options -Indexes
     </IfModule>
 </FilesMatch>
 
-# Proteção contra acesso direto às pastas internas e encaminhamento para public/
+# Proteção contra acesso direto às pastas internas, arquivos ocultos e encaminhamento para public/
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Bloqueia acesso direto às pastas sensíveis e de documentação
-    RewriteRule ^(app|config|database|logs|docs|scripts)(/|$) - [F,L]
+    # Bloqueia acesso direto a diretórios/arquivos ocultos (ex.: .git/, .env, .htaccess)
+    RewriteRule (^|/)\. - [F,L]
+
+    # Bloqueia acesso direto às pastas sensíveis e de documentação (case-insensitive)
+    RewriteRule ^(app|config|database|logs|docs|scripts)(/|$) - [F,NC,L]
 
     # Encaminha requisições da raiz para a pasta public/
     RewriteCond %{REQUEST_URI} !/public/

@@ -22,7 +22,7 @@ class TransactionController
      */
     public function index(): void
     {
-        Security::requireAuth($this->baseUrl);
+        Security::requireAuth($this->baseUrl . '/login');
         $userId = (int) $_SESSION['user_id'];
         $user = User::findById($userId) ?? [
             'id' => $userId,
@@ -53,7 +53,7 @@ class TransactionController
             $pagination = Transaction::findPaginatedByUser($userId, $yearMonth, $status, $categoryId, $page);
             $categories = Category::findAllByUser($userId);
         } catch (Throwable $e) {
-            Security::logError('Erro ao listar transações: ' . $e->getMessage());
+            Security::logError('Erro ao listar transações', $e);
             $flashError = 'Não foi possível carregar as transações no momento.';
         }
 
@@ -71,7 +71,7 @@ class TransactionController
      */
     public function create(): void
     {
-        Security::requireAuth($this->baseUrl);
+        Security::requireAuth($this->baseUrl . '/login');
         $userId = (int) $_SESSION['user_id'];
         $user = User::findById($userId) ?? [
             'id' => $userId,
@@ -115,7 +115,7 @@ class TransactionController
      */
     public function store(): void
     {
-        Security::requireAuth($this->baseUrl);
+        Security::requireAuth($this->baseUrl . '/login');
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/transactions');
         }
@@ -147,7 +147,7 @@ class TransactionController
             Transaction::create($userId, $input);
             $_SESSION['flash_success'] = 'Transação registrada com sucesso.';
         } catch (Throwable $e) {
-            Security::logError('Erro ao criar transação: ' . $e->getMessage());
+            Security::logError('Erro ao criar transação', $e);
             $_SESSION['flash_error'] = 'Não foi possível salvar a transação.';
         }
 
@@ -160,12 +160,17 @@ class TransactionController
      */
     public function edit(): void
     {
-        Security::requireAuth($this->baseUrl);
+        Security::requireAuth($this->baseUrl . '/login');
         $userId = (int) $_SESSION['user_id'];
-        $id = (int) ($_GET['id'] ?? 0);
+        $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 
-        $transaction = $id > 0 ? Transaction::findByIdForUser($id, $userId) : null;
+        $transaction = ($id !== false && $id > 0) ? Transaction::findByIdForUser($id, $userId) : null;
         if (!$transaction) {
+            Security::logSecurity('unauthorized_transaction_access', [
+                'user_id' => $userId,
+                'transaction_id' => $id ?: 0,
+                'action' => 'edit',
+            ]);
             $_SESSION['flash_error'] = 'Transação não encontrada.';
             $this->redirect('/transactions');
         }
@@ -190,7 +195,7 @@ class TransactionController
      */
     public function update(): void
     {
-        Security::requireAuth($this->baseUrl);
+        Security::requireAuth($this->baseUrl . '/login');
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/transactions');
         }
@@ -202,10 +207,15 @@ class TransactionController
         }
 
         $userId = (int) $_SESSION['user_id'];
-        $id = (int) ($_POST['id'] ?? 0);
-        $existing = $id > 0 ? Transaction::findByIdForUser($id, $userId) : null;
+        $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+        $existing = ($id !== false && $id > 0) ? Transaction::findByIdForUser($id, $userId) : null;
 
         if (!$existing) {
+            Security::logSecurity('unauthorized_transaction_access', [
+                'user_id' => $userId,
+                'transaction_id' => $id ?: 0,
+                'action' => 'update',
+            ]);
             $_SESSION['flash_error'] = 'Transação não encontrada.';
             $this->redirect('/transactions');
         }
@@ -239,7 +249,7 @@ class TransactionController
             }
             $_SESSION['flash_success'] = 'Transação atualizada com sucesso.';
         } catch (Throwable $e) {
-            Security::logError('Erro ao atualizar transação: ' . $e->getMessage());
+            Security::logError('Erro ao atualizar transação', $e);
             $_SESSION['flash_error'] = 'Não foi possível atualizar a transação.';
         }
 
@@ -252,7 +262,7 @@ class TransactionController
      */
     public function toggleStatus(): void
     {
-        Security::requireAuth($this->baseUrl);
+        Security::requireAuth($this->baseUrl . '/login');
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/transactions');
         }
@@ -264,20 +274,25 @@ class TransactionController
         }
 
         $userId = (int) $_SESSION['user_id'];
-        $id = (int) ($_POST['id'] ?? 0);
+        $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
         $month = $this->resolveYearMonth($_POST['month'] ?? null);
 
         try {
-            $newStatus = $id > 0 ? Transaction::toggleStatusForUser($id, $userId) : null;
+            $newStatus = ($id !== false && $id > 0) ? Transaction::toggleStatusForUser($id, $userId) : null;
             if ($newStatus !== null) {
                 $_SESSION['flash_success'] = $newStatus === 'paid'
                     ? 'Transação marcada como paga/recebida.'
                     : 'Transação marcada como pendente.';
             } else {
+                Security::logSecurity('unauthorized_transaction_access', [
+                    'user_id' => $userId,
+                    'transaction_id' => $id ?: 0,
+                    'action' => 'toggle_status',
+                ]);
                 $_SESSION['flash_error'] = 'Transação não encontrada.';
             }
         } catch (Throwable $e) {
-            Security::logError('Erro ao alternar status da transação: ' . $e->getMessage());
+            Security::logError('Erro ao alternar status da transação', $e);
             $_SESSION['flash_error'] = 'Não foi possível atualizar o status.';
         }
 
@@ -289,7 +304,7 @@ class TransactionController
      */
     public function delete(): void
     {
-        Security::requireAuth($this->baseUrl);
+        Security::requireAuth($this->baseUrl . '/login');
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/transactions');
         }
@@ -301,17 +316,22 @@ class TransactionController
         }
 
         $userId = (int) $_SESSION['user_id'];
-        $id = (int) ($_POST['id'] ?? 0);
+        $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
         $month = $this->resolveYearMonth($_POST['month'] ?? null);
 
         try {
-            if ($id > 0 && Transaction::deleteForUser($id, $userId)) {
+            if ($id !== false && $id > 0 && Transaction::deleteForUser($id, $userId)) {
                 $_SESSION['flash_success'] = 'Transação excluída com sucesso.';
             } else {
+                Security::logSecurity('unauthorized_transaction_access', [
+                    'user_id' => $userId,
+                    'transaction_id' => $id ?: 0,
+                    'action' => 'delete',
+                ]);
                 $_SESSION['flash_error'] = 'Transação não encontrada.';
             }
         } catch (Throwable $e) {
-            Security::logError('Erro ao excluir transação: ' . $e->getMessage());
+            Security::logError('Erro ao excluir transação', $e);
             $_SESSION['flash_error'] = 'Não foi possível excluir a transação.';
         }
 
@@ -326,13 +346,13 @@ class TransactionController
 
     private function extractInput(array $post): array
     {
-        $rawAmount = str_replace(['R$', ' ', '.'], '', (string) ($post['amount'] ?? ''));
-        $rawAmount = str_replace(',', '.', $rawAmount);
+        $rawAmount = trim((string) ($post['amount'] ?? ''));
+        $parsedAmount = Security::parseMoneyAmount($rawAmount);
 
         return [
             'category_id' => (int) ($post['category_id'] ?? 0),
             'credit_card_id' => ($post['credit_card_id'] ?? '') !== '' ? (int) $post['credit_card_id'] : null,
-            'amount' => $rawAmount,
+            'amount' => $parsedAmount !== null ? number_format($parsedAmount, 2, '.', '') : $rawAmount,
             'description' => trim((string) ($post['description'] ?? '')),
             'date' => trim((string) ($post['date'] ?? '')),
             'status' => trim((string) ($post['status'] ?? 'pending')),
@@ -350,8 +370,8 @@ class TransactionController
             $errors[] = 'A descrição deve ter no máximo 200 caracteres.';
         }
 
-        if (!is_numeric($input['amount']) || (float) $input['amount'] <= 0) {
-            $errors[] = 'Informe um valor válido maior que zero.';
+        if (Security::parseMoneyAmount((string) $input['amount']) === null) {
+            $errors[] = 'Informe um valor válido entre R$ 0,01 e R$ 99.999.999,99.';
         }
 
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $input['date'])) {

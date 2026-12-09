@@ -3,20 +3,40 @@
 // Ponto de entrada único da aplicação MVC.
 // Carrega config, inicia sessão segura e delega a rota ao controlador apropriado.
 
-$config = require __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../app/helpers/Security.php';
 
-// Handlers globais de erro/exceção e cabeçalhos HTTP de segurança
-Security::registerErrorHandlers((bool) ($config['app']['debug'] ?? false));
+// Registra handlers globais em modo seguro antes mesmo de carregar a configuração
+Security::registerErrorHandlers(false);
 Security::sendSecurityHeaders();
+
+$configPath = __DIR__ . '/../config/config.php';
+if (!is_file($configPath)) {
+    Security::logError('Arquivo config/config.php não encontrado.');
+    Security::renderGenericErrorPage(500);
+    exit;
+}
+
+$config = require $configPath;
+$isProduction = (($config['app']['env'] ?? 'local') === 'production');
+$debugEnabled = !$isProduction && (bool) ($config['app']['debug'] ?? false);
+Security::registerErrorHandlers($debugEnabled);
 
 // Iniciar sessão segura conforme config
 $sessionConfig = $config['session'] ?? [];
-$maxLifetime = (int) ($sessionConfig['gc_maxlifetime'] ?? 1800);
+$maxLifetime = max(60, (int) ($sessionConfig['gc_maxlifetime'] ?? 1800));
+$isHttpsRequest = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || (($_SERVER['SERVER_PORT'] ?? null) == 443);
+$cookieSecure = array_key_exists('cookie_secure', $sessionConfig) && is_bool($sessionConfig['cookie_secure'])
+    ? $sessionConfig['cookie_secure']
+    : $isHttpsRequest;
+
 ini_set('session.gc_maxlifetime', (string) $maxLifetime);
+ini_set('session.use_strict_mode', '1');
+ini_set('session.use_only_cookies', '1');
 session_set_cookie_params([
     'lifetime' => 0,
     'path' => '/',
+    'secure' => $cookieSecure,
     'httponly' => (bool) ($sessionConfig['cookie_httponly'] ?? true),
     'samesite' => 'Lax',
 ]);
@@ -27,7 +47,10 @@ session_start();
 Security::checkSessionTimeout($maxLifetime);
 
 // Normalização da rota e baseUrl (suporta PHP built-in server, /public e rewrite na raiz)
-$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/';
+$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+if (!is_string($requestPath) || $requestPath === '') {
+    $requestPath = '/';
+}
 $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
 $baseUrl = '';
 
@@ -42,6 +65,11 @@ if ($scriptDir !== '/' && $scriptDir !== '.' && $scriptDir !== '') {
             $baseUrl = $rootDir;
         }
     }
+}
+
+$baseUrl = '/' . ltrim($baseUrl, '/');
+if ($baseUrl === '/') {
+    $baseUrl = '';
 }
 
 $uri = trim((string) $requestPath, '/');

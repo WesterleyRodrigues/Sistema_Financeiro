@@ -77,7 +77,12 @@ class AuthController
         try {
             $user = User::findByEmail($email);
 
-            if ($user === null || !password_verify($password, $user['password_hash'])) {
+            // Executa password_verify mesmo quando o usuário não existe para mitigar timing attack
+            $dummyHash = '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
+            $hashToVerify = $user !== null ? (string) $user['password_hash'] : $dummyHash;
+            $passwordValid = password_verify($password, $hashToVerify);
+
+            if ($user === null || !$passwordValid) {
                 Security::logSecurity('login_failed', ['email' => $email]);
                 $errors['general'] = 'E-mail ou senha inválidos.';
                 $this->showLogin($errors, ['email' => $email]);
@@ -152,8 +157,9 @@ class AuthController
             $errors['email'] = 'Informe um e-mail válido (máximo de 150 caracteres).';
         }
 
-        if (mb_strlen($password) < 8) {
-            $errors['password'] = 'A senha deve ter pelo menos 8 caracteres.';
+        $passwordLength = mb_strlen($password);
+        if ($passwordLength < 8 || $passwordLength > 72) {
+            $errors['password'] = 'A senha deve ter entre 8 e 72 caracteres.';
         }
 
         if ($password !== $passwordConfirmation) {

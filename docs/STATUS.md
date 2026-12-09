@@ -1,8 +1,8 @@
 ## Status do Projeto
 
-- **Fase atual:** 9 – Revisão Final & Preparação para Produção (concluída)
+- **Fase atual:** 9 – Revisão Final & Preparação para Produção (concluída) + Revisão de Segurança pré-publicação (concluída)
 - **Git:** repositório inicializado na branch `main`, `.gitignore` e `.gitattributes` configurados e sincronizados com `origin/main`.
-- **Próxima fase:** Todas as fases do plano foram concluídas. Próximo passo recomendado: validação de segurança (Passo 5).
+- **Próxima fase:** Validação manual no navegador (XAMPP) e preparação para deploy (Passo 6).
 
 ### Checklist da Etapa Git & GitHub
 - [x] Git verificado/inicializado (`main`)
@@ -117,4 +117,22 @@
   - `git status`: repositório limpo antes do commit da Fase 9.
   - Testes manuais de fluxo completo no navegador e MySQL local ficam para validação final do usuário no ambiente XAMPP / Hostnet.
 
-**Última atualização:** 2026-12-08 20:56 (UTC-3)
+### Registro da Revisão de Segurança (Pré-Publicação)
+- **Principais achados identificados:**
+  - **Crítico/Alto:** Possibilidade de XSS armazenado em `onsubmit` com nome da categoria em `app/views/categories/index.php`.
+  - **Alto:** Ausência da flag `Secure` em `session_set_cookie_params()` em `public/index.php` e divergência de chaves entre `config/config.example.php` e `docs/DEPLOY.md`; ausência de `docs/.htaccess` e bloqueio explícito de `.git/` no `.htaccess` da raiz; redirecionamento incompleto de `Security::requireAuth($this->baseUrl)` em `TransactionController`.
+  - **Médio:** Falta de `Content-Security-Policy` e `Cache-Control: no-store` para páginas autenticadas; risco de conversão incorreta de valores com ponto decimal e ausência de teto `DECIMAL(10,2)` em `TransactionController` e `CreditCardController`; ausência de guarda `POST` direta em `CreditCardController::store`/`update` e de validação `FILTER_VALIDATE_INT` / logs de acesso suspeito em `TransactionController`.
+  - **Baixo:** Ausência de proteção contra *timing attack* no login e limite máximo de 72 bytes do bcrypt no cadastro; carregamento tardio dos handlers de erro antes do `require config/config.php`.
+- **Correções aplicadas:**
+  - Removidos todos os handlers JS inline (`onsubmit`, `onchange`) das views, substituídos por atributos `data-confirm` e `data-auto-submit` em `public/assets/js/dashboard.js`.
+  - Adicionados `Content-Security-Policy` (`script-src 'self'`), `Cache-Control: no-store` e `Pragma: no-cache` em `Security::sendSecurityHeaders()`.
+  - Configurado `cookie_secure` automático por HTTPS (e configurável em `config/config.php`), `session.use_strict_mode=1`, `session.use_only_cookies=1` e `session_regenerate_id(true)` na expiração de sessão; alinhados `config/config.example.php`, `config/config.php` e `docs/DEPLOY.md`.
+  - Criado `docs/.htaccess` e reforçado `.htaccess` na raiz para bloquear `.git/` e pastas internas com flag `[NC]`.
+  - Corrigido `Security::requireAuth($this->baseUrl . '/login')` em `TransactionController`, criado `Security::parseMoneyAmount()` com limite `DECIMAL(10,2)`, adicionadas guardas `POST`, `FILTER_VALIDATE_INT`, logs de segurança e verificação constante no login.
+- **Pendências que dependem do usuário:**
+  - Decidir sobre funcionalidades previstas no FSD fora do plano atual (recuperação/troca de senha, perfil Admin e Configurações Globais) e eventual limite de tentativas de login (rate limiting).
+  - Configurar `config/config.php` de produção na Hostnet com `'env' => 'production'`, `'debug' => false` e `'cookie_secure' => true` com HTTPS ativo, além de testar os fluxos no navegador e MySQL.
+- **Próximos passos:**
+  - Validar manualmente no XAMPP e prosseguir para a etapa de deploy (Passo 6).
+
+**Última atualização:** 2026-12-08 22:35 (UTC-3)

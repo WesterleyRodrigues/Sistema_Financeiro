@@ -99,8 +99,28 @@
         }
     }
 
+    function initDeclarativeActions() {
+        document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                var message = form.getAttribute('data-confirm') || 'Confirma esta ação?';
+                if (!window.confirm(message)) {
+                    event.preventDefault();
+                }
+            });
+        });
+
+        document.querySelectorAll('[data-auto-submit="true"]').forEach(function (el) {
+            el.addEventListener('change', function () {
+                if (el.form) {
+                    el.form.submit();
+                }
+            });
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         initPrivacyToggle();
         initMobileSidebar();
+        initDeclarativeActions();
     });
 })();
