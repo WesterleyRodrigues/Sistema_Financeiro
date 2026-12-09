@@ -34,9 +34,6 @@ $totalItems = (int) ($pagination['total'] ?? 0);
         <div class="ep-main-wrapper">
             <header class="ep-topbar">
                 <div class="ep-topbar-left">
-                    <button id="ep-mobile-menu-btn" type="button" class="ep-icon-btn ep-mobile-only" aria-label="Abrir menu">
-                        &#9776;
-                    </button>
                     <div>
                         <h1 class="ep-headline-lg">Transações</h1>
                         <p class="ep-body-sm ep-muted">Controle de entradas, saídas e lançamentos recorrentes</p>
