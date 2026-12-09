@@ -1,8 +1,8 @@
 ## Status do Projeto
 
-- **Fase atual:** 9 – Revisão Final & Preparação para Produção (concluída) + Revisão de Segurança pré-publicação (concluída)
+- **Fase atual:** 9 – Revisão Final & Preparação para Produção (concluída) + Revisão de Segurança pré-publicação (concluída) + Documentação Final de Manutenção (concluída)
 - **Git:** repositório inicializado na branch `main`, `.gitignore` e `.gitattributes` configurados e sincronizados com `origin/main`.
-- **Próxima fase:** Validação manual no navegador (XAMPP) e preparação para deploy (Passo 6).
+- **Próxima fase:** Validação manual no navegador (XAMPP) e publicação em produção na Hostnet (Passo 7), se desejado.
 
 ### Checklist da Etapa Git & GitHub
 - [x] Git verificado/inicializado (`main`)
@@ -135,4 +135,17 @@
 - **Próximos passos:**
   - Validar manualmente no XAMPP e prosseguir para a etapa de deploy (Passo 6).
 
-**Última atualização:** 2026-12-08 22:35 (UTC-3)
+### Registro da Documentação Final de Manutenção
+- **Tarefas concluídas:**
+  - Conferido `docs/STATUS.md`: todas as 9 fases funcionais e a revisão de segurança pré-publicação estão concluídas.
+  - Criado `docs/MANUTENCAO.md` com visão geral, stack/ambientes reais, passo a passo local no XAMPP, mapa de pastas, banco de dados e migrations, autenticação/autorização, guias de como adicionar telas, campos e regras de negócio, testes, cuidados de segurança, registro de progresso e lista do que não fazer.
+  - Criado `docs/COMO-PEDIR-MUDANCAS.md` com explicação simples para usuários leigos, orientação de leitura obrigatória dos documentos vivos, 8 modelos de prompts prontos adaptados ao FinFlow e checklist antes de aceitar alterações.
+  - Atualizado `AGENTS.md` para o **modo manutenção**, com estrutura atualizada, comandos reais, regras de segurança e protocolo obrigatório antes/depois de mudanças futuras.
+- **Pendências registradas (dependem do usuário):**
+  - Validação manual completa no navegador com MySQL/XAMPP local.
+  - Decisão futura sobre recursos citados no FSD fora do escopo inicial entregue (recuperação/troca de senha, perfil Admin, Configurações Globais e rate limiting).
+  - Configuração de `config/config.php` de produção na Hostnet na etapa de deploy.
+- **Próximo passo recomendado:**
+  - Abrir um chat novo com o prompt do passo 7 caso queira publicar o sistema na Hostnet (após validar manualmente no XAMPP).
+
+**Última atualização:** 2026-12-08 22:50 (UTC-3)
