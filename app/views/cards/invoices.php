@@ -26,14 +26,14 @@ $statusLabels = [
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= Security::e($cssUrl) ?>">
 </head>
-<body class="ep-body">
-    <div class="ep-shell">
+<body class="ep-app-body">
+    <div class="ep-app-shell">
         <?php require __DIR__ . '/../partials/sidebar.php'; ?>
 
-        <div class="ep-main">
+        <div class="ep-main-wrapper">
             <header class="ep-topbar">
                 <div class="ep-topbar-left">
-                    <button id="ep-mobile-menu-btn" type="button" class="ep-icon-btn ep-mobile-only" aria-label="Abrir menu">
+                    <button id="ep-mobile-menu-btn" type="button" class="ep-mobile-menu-btn" aria-label="Abrir menu">
                         &#9776;
                     </button>
                     <div>
