@@ -1,8 +1,9 @@
 ## Status do Projeto
 
-- **Fase atual:** 9 – Revisão Final & Preparação para Produção (concluída) + Revisão de Segurança pré-publicação (concluída) + Documentação Final de Manutenção (concluída)
+- **Fase atual:** 9 – Revisão Final (concluída) + Revisão de Segurança (concluída) + Documentação de Manutenção (concluída) — **Uso e validação local no XAMPP**
+- **Decisão de deploy:** Publicação em produção na Hostnet **adiada por decisão do usuário**; o sistema seguirá em validação e uso local no XAMPP (sem configuração de GitHub Actions, SSH, rsync ou `deploy-exclude.txt` neste momento).
 - **Git:** repositório inicializado na branch `main`, `.gitignore` e `.gitattributes` configurados e sincronizados com `origin/main`.
-- **Próxima fase:** Validação manual no navegador (XAMPP) e publicação em produção na Hostnet (Passo 7), se desejado.
+- **Próxima fase:** Validação manual completa no navegador (XAMPP) e uso local contínuo (deploy em produção ficará para o futuro, quando o usuário decidir contratar hospedagem).
 
 ### Checklist da Etapa Git & GitHub
 - [x] Git verificado/inicializado (`main`)
@@ -148,4 +149,17 @@
 - **Próximo passo recomendado:**
   - Abrir um chat novo com o prompt do passo 7 caso queira publicar o sistema na Hostnet (após validar manualmente no XAMPP).
 
-**Última atualização:** 2026-12-08 22:50 (UTC-3)
+### Registro da Decisão de Uso Local no XAMPP (Deploy Adiado)
+- **Decisão registrada:**
+  - Por decisão do usuário, a contratação de hospedagem e a publicação em produção na **Hostnet** foram **adiadas para o futuro**.
+  - O sistema seguirá em **validação e uso exclusivamente local no XAMPP** no computador do usuário.
+  - Não foram criados arquivos de automação de deploy (workflow do GitHub Actions, SSH, rsync ou `deploy-exclude.txt`).
+- **Verificações realizadas para ambiente local (XAMPP):**
+  - Conferido `config/config.php` local (`env => 'local'`, `debug => false`, `dsn` para `financeiro`, `cookie_secure => null` compatível com `http://localhost`).
+  - Conferidas as 5 migrations em `database/migrations/` (`001` a `005`) e o executor `scripts/migrate.php`.
+  - Conferidos os 8 arquivos `.htaccess` (raiz, `public/`, `app/`, `config/`, `database/`, `docs/`, `logs/`, `scripts/`) e o roteamento em subpasta no `public/index.php`.
+  - Conferido `.gitignore` e `git status` garantindo que `config/config.php` e `logs/*.log` permaneçam fora do versionamento.
+- **Próximo passo:**
+  - Executar o roteiro de validação manual no navegador via XAMPP (cadastro, login, dashboard, privacidade, categorias, cartões/faturas, transações, isolamento e proteção de pastas) e acompanhar `logs/error.log` e `logs/security.log`.
+
+**Última atualização:** 2026-12-15 20:15 (UTC-3)
