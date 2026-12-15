@@ -158,8 +158,9 @@
   - Conferido `config/config.php` local (`env => 'local'`, `debug => false`, `dsn` para `financeiro`, `cookie_secure => null` compatível com `http://localhost`).
   - Conferidas as 5 migrations em `database/migrations/` (`001` a `005`) e o executor `scripts/migrate.php`.
   - Conferidos os 8 arquivos `.htaccess` (raiz, `public/`, `app/`, `config/`, `database/`, `docs/`, `logs/`, `scripts/`) e o roteamento em subpasta no `public/index.php`.
+  - Criado `README.md` na raiz do projeto para apresentação no GitHub (funcionalidades, stack, segurança, estrutura de pastas, instruções locais no XAMPP e links relativos para `docs/`).
   - Conferido `.gitignore` e `git status` garantindo que `config/config.php` e `logs/*.log` permaneçam fora do versionamento.
 - **Próximo passo:**
   - Executar o roteiro de validação manual no navegador via XAMPP (cadastro, login, dashboard, privacidade, categorias, cartões/faturas, transações, isolamento e proteção de pastas) e acompanhar `logs/error.log` e `logs/security.log`.
 
-**Última atualização:** 2026-12-15 20:15 (UTC-3)
+**Última atualização:** 2026-12-15 20:22 (UTC-3)
